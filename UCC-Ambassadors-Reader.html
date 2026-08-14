@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Self-contained build produced by tools/build.ps1 on 2026-08-14 11:18. Do not edit: edit src/ then rebuild. -->
+<!-- Self-contained build produced by tools/build.ps1 on 2026-08-14 12:25. Do not edit: edit src/ then rebuild. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UCC-Ambassador's Scanner — Scan Papers | Unida Christian Colleges</title>
@@ -47,9 +47,18 @@
   .hint{font-size:12px;color:var(--muted);margin:7px 0 0}
 
   /* ---------- camera stage ---------- */
+  /* object-fit must be CONTAIN, not cover.
+   *
+   * With `cover` the preview shows a crop of the frame while the whole
+   * frame is what actually gets read. On a laptop webcam the shapes are
+   * close enough that nobody notices. On a phone the stream is far from
+   * 4:3, so `cover` hid most of it: the teacher filled the visible box
+   * with the paper, and in the real frame the paper was half that size -
+   * which is exactly the resolution the reader needs and cannot get.
+   * The preview must show the frame the reader is given, all of it. */
   .stage{position:relative;background:#0d1512;border-radius:var(--radius);overflow:hidden;
          aspect-ratio:4/3;display:grid;place-items:center}
-  .stage video,.stage canvas.live{width:100%;height:100%;object-fit:cover;display:block}
+  .stage video,.stage canvas.live{width:100%;height:100%;object-fit:contain;display:block}
   .guide{position:absolute;inset:7% 9%;border:3px dashed rgba(255,255,255,.55);border-radius:8px;
          pointer-events:none;transition:border-color .15s}
   .stage.hot .guide{border-color:#7CFFB2;border-style:solid}
@@ -2597,7 +2606,14 @@ var stream=null, scanning=false, busy=false, cooldownUntil=0, timer=null;
  * wrong one costs a student marks. */
 var BURST=3,              // shots per look
     BURST_GAP_MS=35,      // between shots: below hand-movement, above frame noise
-    AGREE_MIN=2;          // shots that must agree before an item is recorded
+    AGREE_MIN=2,          // shots that must agree before an item is recorded
+    CAP_LONG_EDGE=2000;   // working resolution of a captured shot
+
+/* Failures that mean "there is no readable sheet in this frame yet".
+ * While the teacher is still lining the paper up, every frame fails
+ * this way, and reading all three shots of the burst to discover it
+ * three times over is what makes a phone feel unresponsive. */
+var NO_SHEET={MARKERS_NOT_FOUND:1,ORIENTATION_FAILED:1,TOO_LOW_RESOLUTION:1};
 var shots=[];             // reused, so a burst allocates nothing
 for(var si=0;si<BURST;si++) shots.push(document.createElement('canvas'));
 
@@ -2653,12 +2669,27 @@ function sheetError(msg){
  * throws on its first successful read. */
 function setMsg(t){ var el=$('liveMsg'); if(el) el.textContent=t; }
 
+/* Ask the phone for everything it will give.
+ *
+ * A laptop webcam is 720p and the sheet fills it. A phone has a much
+ * wider lens, so the same sheet lands on a smaller share of the frame -
+ * and the reader needs a minimum number of pixels per millimetre or it
+ * refuses. Asking for the sensor's full width buys back exactly that,
+ * and costs nothing on a laptop, which simply returns what it has.
+ *
+ * The aspect ratio is deliberately NOT constrained. Pinning 16:9 makes a
+ * phone letterbox or crop a sensor that is not 16:9, throwing away the
+ * pixels we just asked for. */
 function startCamera(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return camOff('unsupported');
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
-    width:{ideal:1920},height:{ideal:1080}}})
+  navigator.mediaDevices.getUserMedia({video:{
+      facingMode:{ideal:'environment'},
+      width:{ideal:2560}, height:{ideal:2560}
+    }})
     .then(function(s){
       stream=s; $('video').srcObject=s;
+      tuneCamera(s);
+      fitStage();
       scanning=true; $('btnPause').textContent='Pause scanning';
       setMsg(test?'Ready — hold a paper in the frame.':'Load an answer sheet first.');
       loop();
@@ -2669,6 +2700,38 @@ function startCamera(){
 /* Why the camera did not start, and what this particular teacher can
  * actually do about it. The three causes need three different answers,
  * and the wrong one sends people chasing a setting that is not there. */
+/* Keep the camera focused on the paper.
+ *
+ * The single biggest difference between a laptop and a phone here is
+ * focus. A laptop webcam is fixed-focus and everything a hand's length
+ * away is sharp. A phone hunts, and a hunting phone produces exactly
+ * the symptom reported: hold it still, nothing happens, move it, and
+ * suddenly it reads. Continuous autofocus is the fix; every one of
+ * these is optional and simply ignored where unsupported. */
+function tuneCamera(s){
+  try{
+    var track=s.getVideoTracks()[0];
+    if(!track||!track.getCapabilities) return;
+    var caps=track.getCapabilities()||{}, want=[];
+    if(caps.focusMode && caps.focusMode.indexOf('continuous')>=0)
+      want.push({focusMode:'continuous'});
+    if(caps.exposureMode && caps.exposureMode.indexOf('continuous')>=0)
+      want.push({exposureMode:'continuous'});
+    if(caps.whiteBalanceMode && caps.whiteBalanceMode.indexOf('continuous')>=0)
+      want.push({whiteBalanceMode:'continuous'});
+    if(want.length) track.applyConstraints({advanced:want})['catch'](function(){});
+  }catch(e){ /* optional everywhere */ }
+}
+
+/* Shape the preview box to the stream, so what the teacher lines the
+ * paper up against is the frame the reader actually gets. */
+function fitStage(){
+  var v=$('video'), st=$('stage');
+  if(!v||!st) return;
+  if(!v.videoWidth){ setTimeout(fitStage,250); return; }
+  st.style.aspectRatio=v.videoWidth+' / '+v.videoHeight;
+}
+
 function framed(){ try{ return window.self!==window.top; }catch(e){ return true; } }
 
 /* ===== begin camera diagnosis ===== */
@@ -2755,7 +2818,11 @@ function tick(){
  * each - so the whole burst is over in about a tenth of a second and the
  * three pictures show the same paper in the same place. */
 function grabBurst(v,done){
-  var maxW=1400, sc=Math.min(1,maxW/Math.max(v.videoWidth,v.videoHeight));
+  /* Was 1400. The reader needs a minimum of pixels per millimetre of
+   * paper; on a phone the sheet covers less of a wider frame, so 1400
+   * put a legitimately-framed sheet under the limit and it refused.
+   * Nothing is gained by throwing the sensor's pixels away here. */
+  var maxW=CAP_LONG_EDGE, sc=Math.min(1,maxW/Math.max(v.videoWidth,v.videoHeight));
   var w=Math.round(v.videoWidth*sc), h=Math.round(v.videoHeight*sc);
   var i=0;
   (function next(){
@@ -2776,11 +2843,31 @@ function analyse(n){
     try{
       var r=S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),
                         test.layout,0);
-      if(r.ok) reads.push({res:r,canvas:c}); else lastCode=r.code;
-    }catch(e){ /* a bad frame is just one lost vote */ }
+      if(r.ok) reads.push({res:r,canvas:c});
+      else{
+        lastCode=r.code;
+        /* No sheet in the first shot means no sheet in a burst taken
+         * 70 ms wide. Give up now and let the next burst try: three
+         * times the attempts per second while the teacher is aiming,
+         * which is the whole difference between "it just snaps" and
+         * "it takes a moment". */
+        if(i===1 && NO_SHEET[r.code]){ finishBurst(reads,lastCode); return; }
+      }
+    }catch(e){ /* a bad frame is just one lost shot */ }
     setTimeout(next,0);
   })();
 }
+
+/* ===== begin capture tuning ===== */
+/* Trade resolution back for speed, but only on a device that has shown
+ * it needs to, and never below the point where reading stops working.
+ * A cheap phone should feel responsive; a fast one should keep its
+ * pixels. Neither can be known in advance, so measure instead. */
+function nextCapEdge(cur,ms){
+  if(ms>700 && cur>1400) return Math.max(1400,cur-400);
+  return cur;
+}
+/* ===== end capture tuning ===== */
 
 function finishBurst(reads,lastCode){
   var st=$('stage');
@@ -2791,17 +2878,18 @@ function finishBurst(reads,lastCode){
     setMsg(hintFor(lastCode));
     return;
   }
+  CAP_LONG_EDGE=nextCapEdge(CAP_LONG_EDGE,reads[0].res.ms);
   var m=mergeReads(reads);
   accept(m.res,m.canvas,reads.length,m.unstable);
 }
 
 function hintFor(code){
   return ({
-    MARKERS_NOT_FOUND:'Looking for a sheet — show all four corner squares.',
-    ORIENTATION_FAILED:'Almost — make sure the whole sheet is visible.',
-    GEOMETRY_UNVERIFIED:'Almost — flatten the paper.',
-    GEOMETRY_UNRELIABLE:'Hold the camera square to the sheet.',
-    TOO_LOW_RESOLUTION:'Move closer — the sheet is too small in the frame.'
+    MARKERS_NOT_FOUND:'Looking for a sheet — fit all four corner squares in the frame.',
+    ORIENTATION_FAILED:'Almost — show the whole sheet, edge to edge.',
+    GEOMETRY_UNVERIFIED:'Almost — flatten the paper and hold steady.',
+    GEOMETRY_UNRELIABLE:'Hold the phone flat above the sheet, not at an angle.',
+    TOO_LOW_RESOLUTION:'Move closer — fill the frame with the sheet.'
   })[code]||'Looking for a sheet…';
 }
 
