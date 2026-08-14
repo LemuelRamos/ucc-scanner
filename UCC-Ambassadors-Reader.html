@@ -1,0 +1,3366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Self-contained build produced by tools/build.ps1 on 2026-08-14 11:18. Do not edit: edit src/ then rebuild. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCC-Ambassador's Scanner — Scan Papers | Unida Christian Colleges</title>
+<style>
+  :root{
+    --ucc:#14713C; --ucc-dk:#0E5730; --ucc-lt:#E8F2EB;
+    --dsbe:#14548C; --dsbe-dk:#0E3D68; --dsbe-lt:#E7EFF7;
+    --ink:#17202A; --muted:#5A6672; --line:#D9E1DC; --bg:#F5F8F6;
+    --panel:#fff; --bad:#B02020; --warn:#9A5B00; --ok:#14713C; --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink)}
+  .site{background:linear-gradient(100deg,var(--ucc) 0%,var(--ucc-dk) 48%,var(--dsbe-dk) 100%);
+        color:#fff;padding:14px 22px}
+  .site .row{display:flex;align-items:center;gap:14px;max-width:1500px;margin:0 auto}
+  .crest{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;
+         font-weight:800;color:var(--ucc);font-size:15px;flex:0 0 auto}
+  .site h1{margin:0;font-size:18px;font-weight:750}
+  .site .tag{margin-top:2px;font-size:12.5px;opacity:.9}
+  .site a{color:#fff}
+
+  .wrap{max-width:1500px;margin:0 auto;padding:16px 22px 40px;
+        display:grid;grid-template-columns:1fr 400px;gap:16px;align-items:start}
+  @media(max-width:1050px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .card>h3{margin:0;padding:10px 14px;font-size:12px;font-weight:700;text-transform:uppercase;
+           letter-spacing:.06em;color:#fff;background:var(--ucc)}
+  .card.blue>h3{background:var(--dsbe)}
+  .card .body{padding:14px}
+  .stack>.card{margin-bottom:14px}
+
+  button{font:inherit;font-weight:650;border-radius:8px;cursor:pointer;padding:9px 14px;
+         border:1px solid transparent}
+  .btn-p{background:var(--ucc);color:#fff} .btn-p:hover{background:var(--ucc-dk)}
+  .btn-o{background:#fff;color:var(--dsbe);border-color:var(--dsbe)}
+  .btn-o:hover{background:var(--dsbe-lt)}
+  .btn-x{background:#fff;color:var(--bad);border-color:#E7C4C4;padding:4px 8px;font-size:12px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .full{width:100%} .rowb{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text]{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px}
+  .hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+
+  /* ---------- camera stage ---------- */
+  .stage{position:relative;background:#0d1512;border-radius:var(--radius);overflow:hidden;
+         aspect-ratio:4/3;display:grid;place-items:center}
+  .stage video,.stage canvas.live{width:100%;height:100%;object-fit:cover;display:block}
+  .guide{position:absolute;inset:7% 9%;border:3px dashed rgba(255,255,255,.55);border-radius:8px;
+         pointer-events:none;transition:border-color .15s}
+  .stage.hot .guide{border-color:#7CFFB2;border-style:solid}
+  .live-msg{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;color:#fff;
+            background:linear-gradient(transparent,rgba(0,0,0,.72));font-size:13.5px}
+  .flash{position:absolute;inset:0;background:#7CFFB2;opacity:0;pointer-events:none}
+  .flash.go{animation:fl .5s ease-out}
+  @keyframes fl{0%{opacity:.75}100%{opacity:0}}
+  .bigscore{position:absolute;top:12px;left:12px;background:rgba(20,113,60,.94);color:#fff;
+            border-radius:10px;padding:8px 14px;font-weight:800;font-size:26px;line-height:1.1;
+            opacity:0;transform:translateY(-6px);transition:.2s}
+  .bigscore small{display:block;font-size:11px;font-weight:600;opacity:.9}
+  .bigscore.show{opacity:1;transform:none}
+  .camoff{color:#CFE3D7;text-align:center;padding:26px;max-width:460px}
+  .camoff b{color:#fff;display:block;margin-bottom:6px;font-size:15px}
+  .camoff code{background:rgba(255,255,255,.14);padding:2px 6px;border-radius:4px;font-size:12.5px}
+
+  .banner{padding:10px 12px;border-radius:8px;font-size:13.5px;margin-bottom:10px;
+          display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+  .banner .ic{font-weight:800;font-size:15px}
+  .banner.ok{background:var(--ucc-lt);color:var(--ucc-dk)}
+  .banner.warn{background:#FDF4E3;color:var(--warn)}
+  .banner.bad{background:#FCF0F0;color:var(--bad)}
+  .banner b{display:block}
+
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;
+        background:#FBFDFC;cursor:pointer;font-size:13.5px}
+  .drop.hot{border-color:var(--ucc);background:var(--ucc-lt)}
+  .drop b{display:block;color:var(--ucc-dk)}
+
+  .keygrid{display:grid;gap:4px;max-height:340px;overflow:auto;padding-right:4px}
+  .keyrow{display:flex;gap:5px;align-items:center;font-size:12.5px;flex-wrap:wrap}
+  .keyhead{display:flex;gap:5px;align-items:center;font-size:10.5px;color:var(--muted);
+           text-transform:uppercase;letter-spacing:.04em;padding-bottom:2px}
+  .keyhead .sp{flex:1}
+  .ksel{font:inherit;font-size:11.5px;padding:2px 3px;border:1px solid var(--line);
+        border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+  .ksel:disabled{opacity:.4;cursor:not-allowed}
+  .ksel.mode{width:56px} .ksel.pts{width:50px}
+  .keyrow .gap{flex:1;min-width:4px}
+  .keyrow .no{width:28px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .opt{width:25px;height:25px;border:1px solid var(--line);border-radius:6px;background:#fff;
+       font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;padding:0}
+  .opt.on{background:var(--ucc);color:#fff;border-color:var(--ucc)}
+  .keyrow.unset .no{color:var(--bad);font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  td.n{font-variant-numeric:tabular-nums}
+  tr.flag td{background:#FDF7EA}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+  .pill.ok{background:var(--ucc-lt);color:var(--ucc-dk)}
+  .pill.warn{background:#FDF4E3;color:var(--warn)}
+
+  dialog{border:none;border-radius:12px;padding:0;max-width:820px;width:94vw}
+  dialog::backdrop{background:rgba(10,20,15,.45)}
+  .dlg-h{padding:12px 16px;background:var(--dsbe);color:#fff;font-weight:700;font-size:14px;
+         display:flex;justify-content:space-between;align-items:center}
+  .dlg-b{padding:14px 16px;max-height:70vh;overflow:auto}
+  .itemrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+  .itemrow .no{width:32px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .fills{flex:1;display:flex;gap:4px;flex-wrap:wrap}
+  .fb{border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11.5px;cursor:pointer;
+      background:#fff;font-variant-numeric:tabular-nums}
+  .fb.det{border-color:var(--dsbe);background:var(--dsbe-lt);color:var(--dsbe-dk);font-weight:700}
+  .fb.key{outline:2px solid var(--ucc);outline-offset:-2px}
+  .itemrow .st{width:110px;font-size:11.5px;font-weight:700}
+  canvas.cap{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .legend i.ring{border:2px dashed #12A150;background:transparent}
+
+  footer.site-f{background:var(--ink);color:#C9D3CE;padding:20px;margin-top:10px}
+  footer.site-f .inner{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;
+    justify-content:space-between;font-size:13px}
+  footer.site-f b{color:#fff}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="row">
+    <div class="crest">UCC</div>
+    <div>
+      <h1>Scan Papers</h1>
+      <div class="tag">UCC-Ambassador's Scanner · <a href="UCC-Ambassadors-Scanner.html">← Make answer sheets</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="card"><h3>Camera</h3><div class="body" style="padding:10px">
+      <div class="stage" id="stage">
+        <video id="video" playsinline autoplay muted></video>
+        <div class="guide"></div>
+        <div class="flash" id="flash"></div>
+        <div class="bigscore" id="bigscore"></div>
+        <div class="live-msg" id="liveMsg">Starting camera…</div>
+      </div>
+      <div class="rowb" style="margin-top:10px">
+        <button class="btn-o" id="btnPause" style="flex:1">Pause scanning</button>
+        <button class="btn-o" id="btnPick" style="flex:1">Use saved photos</button>
+      </div>
+      <input type="file" id="filePick" accept="image/*" capture="environment" hidden multiple>
+    </div></div>
+
+    <div class="card" style="margin-top:14px"><h3>Results</h3>
+      <div class="body" id="summary"></div>
+      <div id="resultsWrap"></div>
+      <div class="body"><button class="btn-o" id="btnCsv" disabled>⬇ Download results (CSV)</button></div>
+    </div>
+
+    <div class="card" style="margin-top:14px"><h3>Last capture</h3><div class="body">
+      <canvas id="lastCap" class="cap"></canvas>
+      <div class="legend" id="capLegend" hidden>
+        <span><i style="background:#12A150"></i>correct</span>
+        <span><i style="background:#D92D20"></i>wrong</span>
+        <span><i style="background:#E8A700"></i>multiple / unclear</span>
+        <span><i class="ring"></i>correct answer</span>
+      </div>
+      <p class="hint" id="capNote">Nothing scanned yet.</p>
+    </div></div>
+  </main>
+
+  <aside class="stack">
+    <div class="card blue"><h3>Answer sheet</h3><div class="body">
+      <div class="drop" id="dropSheet">
+        <b>Drop the answer sheet here</b>
+        <span class="hint">the PNG or PDF you downloaded from the generator</span>
+      </div>
+      <input type="file" id="fileSheet" accept=".png,.pdf,image/png,application/pdf" hidden>
+      <div id="sheetInfo" style="margin-top:10px"></div>
+    </div></div>
+
+    <div class="card"><h3>Answer key</h3><div class="body">
+      <div id="keyState"></div>
+      <div class="rowb" style="margin-top:9px">
+        <button class="btn-o" id="btnKeyScan" disabled style="flex:1">Scan a key sheet</button>
+        <button class="btn-o" id="btnKeyClear" disabled>Clear</button>
+      </div>
+      <div class="keygrid" id="keygrid" style="margin-top:9px"></div>
+    </div></div>
+  </aside>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-h"><span id="dlgTitle">Review</span>
+    <button class="btn-o" id="dlgClose" style="padding:4px 10px">Close</button></div>
+  <div class="dlg-b" id="dlgBody"></div>
+</dialog>
+
+<footer class="site-f"><div class="inner">
+  <div><b>Unida Christian Colleges</b><br>Department of Science in Basic Education</div>
+  <div><b>Developed by</b><br>Mr. Lemuel Ramos, LPT</div>
+  <div><b>UCC-Ambassador's Scanner</b><br>Sheet reader · v2.2</div>
+</div></footer>
+
+<script>
+/* ===== inlined: src/io/testfile.js ===== */
+/* =====================================================================
+ * UCC-Ambassador's Scanner - test data carried inside the sheet itself
+ * ---------------------------------------------------------------------
+ * The reader needs the sheet's CONFIG to know where the marks are. Asking
+ * the teacher to keep a separate .json beside the sheet is one more file
+ * to lose, so the config travels inside the answer sheet they already
+ * have: a PNG text chunk, or the PDF's document properties.
+ *
+ * Upload the sheet, get the geometry. Nothing else to carry.
+ *
+ * The reader still rebuilds the layout with the shared engine and checks
+ * layoutHash, so a doctored or mismatched file cannot be graded against
+ * the wrong geometry.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var MAGIC = 'UCCTEST1:';        // marker + base64(JSON), ASCII-safe
+  var PNG_KEYWORD = 'ucctest';
+
+  /* ---------- base64 of UTF-8 (btoa alone breaks on non-Latin-1) ----- */
+
+  function encodePayload(obj) {
+    var json = JSON.stringify(obj);
+    var utf8 = unescape(encodeURIComponent(json));
+    return MAGIC + btoa(utf8);
+  }
+
+  function decodePayload(str) {
+    var i = str.indexOf(MAGIC);
+    if (i < 0) return null;
+    var b64 = str.slice(i + MAGIC.length).match(/^[A-Za-z0-9+/=]+/);
+    if (!b64) return null;
+    try {
+      return JSON.parse(decodeURIComponent(escape(atob(b64[0]))));
+    } catch (e) { return null; }
+  }
+
+  /* ---------- CRC32 (PNG chunks require it) -------------------------- */
+
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function u32(n) {
+    return new Uint8Array([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  }
+
+  /* ---------- PNG ---------------------------------------------------- */
+
+  /** Insert a tEXt chunk carrying the config, straight after IHDR. */
+  function embedInPng(arrayBuffer, config) {
+    var src = new Uint8Array(arrayBuffer);
+    // 8-byte signature, then IHDR (length 13 + 12 bytes of framing).
+    var insertAt = 8 + 4 + 4 + 13 + 4;
+    if (src.length < insertAt) return arrayBuffer;
+
+    var text = PNG_KEYWORD + ' ' + encodePayload(config);
+    var data = new Uint8Array(text.length);
+    for (var i = 0; i < text.length; i++) data[i] = text.charCodeAt(i) & 0xFF;
+
+    var type = new Uint8Array([0x74, 0x45, 0x58, 0x74]);   // 'tEXt'
+    var crcInput = new Uint8Array(type.length + data.length);
+    crcInput.set(type, 0); crcInput.set(data, type.length);
+
+    var chunk = new Uint8Array(12 + data.length);
+    chunk.set(u32(data.length), 0);
+    chunk.set(type, 4);
+    chunk.set(data, 8);
+    chunk.set(u32(crc32(crcInput)), 8 + data.length);
+
+    var out = new Uint8Array(src.length + chunk.length);
+    out.set(src.subarray(0, insertAt), 0);
+    out.set(chunk, insertAt);
+    out.set(src.subarray(insertAt), insertAt + chunk.length);
+    return out.buffer;
+  }
+
+  /* ---------- reading (PNG or PDF) ----------------------------------- */
+
+  /**
+   * Pull the config out of an uploaded sheet. Both formats are scanned as
+   * raw bytes: the PNG chunk is plain text, and jsPDF writes its document
+   * properties uncompressed, so one search handles both without needing
+   * a PDF parser.
+   */
+  function readFromBuffer(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var CHUNK = 0x8000, parts = [];
+    for (var i = 0; i < bytes.length; i += CHUNK) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+    }
+    return decodePayload(parts.join(''));
+  }
+
+  function looksLikePng(buf) {
+    var b = new Uint8Array(buf, 0, Math.min(8, buf.byteLength));
+    return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+  }
+  function looksLikePdf(buf) {
+    var b = new Uint8Array(buf, 0, Math.min(5, buf.byteLength));
+    return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46;   // %PDF
+  }
+
+  root.ESTestFile = {
+    MAGIC: MAGIC,
+    encodePayload: encodePayload,
+    decodePayload: decodePayload,
+    embedInPng: embedInPng,
+    readFromBuffer: readFromBuffer,
+    looksLikePng: looksLikePng,
+    looksLikePdf: looksLikePdf
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.ESTestFile;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/constants.js ===== */
+/* =====================================================================
+ * EduScan PH — Answer Sheet Geometry Constants  (v2.0.0)
+ * ---------------------------------------------------------------------
+ * SINGLE SOURCE OF TRUTH for sheet geometry.
+ *
+ * v2 changes from v1:
+ *   - Shading marks are BOXES (taller than wide), not circles.
+ *   - A "sheet" is a variable-size scannable unit; a "page" tiles 1..N
+ *     sheets. A 10-item quiz uses a fraction of an A4; a 100-item test
+ *     uses most of it. Same idea as ZipGrade's custom-size wizard.
+ *   - Optimised for black-and-white photocopying: thick strokes, solid
+ *     fills, no greys anywhere on the sheet.
+ *
+ * Units: millimetres. Origin: top-left of the PAGE. Sheet-local
+ * coordinates are offset by the sheet's page position at layout time,
+ * so everything the scanner receives is already in page space.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  /* ---------- Paper ------------------------------------------------- */
+
+  var PAPER = {
+    A4:     { id: 'A4',     label: 'A4 (210 × 297 mm)',        widthMm: 210.0,   heightMm: 297.0 },
+    LETTER: { id: 'LETTER', label: 'Letter (8.5 × 11 in)',     widthMm: 215.9,   heightMm: 279.4 },
+    LEGAL:  { id: 'LEGAL',  label: 'Legal / Long (8.5 × 13 in)', widthMm: 215.9, heightMm: 330.2 }
+  };
+
+  var PAGE = {
+    marginMm: 8.0,        // page edge -> tiling area
+    gutterMm: 6.0,        // between tiled sheets (also the cut allowance)
+    safeMarginMm: 6.5     // worst-case unprintable band on consumer printers
+  };
+
+  /* ---------- Sheet shell ------------------------------------------- */
+  /* A sheet is self-contained: its own markers, its own QR, its own
+   * calibration bar. Sheets are cut apart before scanning.            */
+
+  var SHEET = {
+    markerSizeMm: 6.0,
+    markerInsetMm: 5.0,     // sheet edge -> marker outer edge
+    markerQuietMm: 3.0,
+    keyFraction: 0.35,      // orientation marker along the bottom frame edge
+    paddingMm: 14.0,        // sheet edge -> content box (5 + 6 + 3)
+    // The left padding is wider to carry the timing rail. Timing ticks
+    // let the scanner re-find each row's y after warping, which absorbs
+    // the non-uniform stretch a photocopier introduces.
+    paddingLeftMm: 19.0,
+    timingRailXMm: 14.5,
+    timingRailWidthMm: 3.5,
+    timingRailHeightMm: 2.0,
+    borderStrokeMm: 0.4,    // printed sheet outline / cut guide
+    // Widths chosen so two narrow sheets tile across A4:
+    //   92 + 6 + 92 = 190 = 210 - 2*8 - ... (see PAGE.marginMm)
+    widthNarrowMm: 92.0,
+    widthWideMm: 190.0,
+    minHeightMm: 70.0,
+    // Detector tuning, not sheet geometry — deliberately excluded from
+    // layoutHash so it can be retuned without invalidating printed sheets.
+    //
+    // minFillRatio is now only a coarse "is this a blob, not a stroke"
+    // test. It is deliberately loose.
+    //
+    // Solidity looked like the way to tell a solid square from a QR
+    // finder pattern (~0.67), but blur inflates the bounding box faster
+    // than the ink area, so a real marker measures 0.85 in a crisp photo,
+    // 0.69 in a slightly soft one, and lower again out of focus. Every
+    // value tried rejected genuine corners under some capture. The two
+    // populations are simply not separable by this statistic.
+    //
+    // Rejection now comes from evidence that cannot be blurred away:
+    // markers are the largest solid blobs (size cluster), they are the
+    // outermost ink (max-area quad on the hull), and the fifth marker
+    // must land where the layout says (residual check). A QR finder
+    // passing this filter is harmless - it sits inside the marker
+    // rectangle and cannot extend the hull.
+    marker: { minFillRatio: 0.55, maxAspectSkew: 0.35, searchRadiusMm: 12.0 }
+  };
+
+  /* ---------- The shading mark (box) -------------------------------- */
+  /* Taller than wide. Height carries the ink area, so width can shrink
+   * and columns pack tighter; the modest height keeps rows tight too.
+   * Circles had to buy area with diameter, which cost BOTH axes.     */
+
+  var MARK = {
+    widthMm: 3.2,
+    heightMm: 4.6,
+    strokeMm: 0.35,        // thick enough to survive 3 photocopy passes
+    cornerRadiusMm: 0.4,
+    rowPitchMm: 5.6,       // was 6.5 with circles  (-14 %)
+    choicePitchMm: 4.8,    // was 6.5 with circles  (-26 %)
+
+    // Scanner sample window: an inset rectangle, as a fraction of the
+    // box. Must clear the printed stroke or every empty box reads dark,
+    // and must leave enough slack that a small registration error does
+    // not push the window off its own box (see TOLERANCES below).
+    sampleInsetXFactor: 0.28,
+    sampleInsetYFactor: 0.24,
+
+    // Local paper-white reference: a thin rectangular ring just outside
+    // the box. Per-mark, so a shadow across the sheet cancels out.
+    whiteRingGapMm: 0.20,
+    whiteRingWidthMm: 0.45
+  };
+
+  /* ---------- Item grid --------------------------------------------- */
+
+  var GRID = {
+    labelWidthMm: 6.5,     // right-aligned item number, up to 3 digits
+    labelGapMm: 2.0,
+    gutterMm: 6.0,         // between item columns
+    headerBandMm: 7.0,     // part title + choice letters
+    writeInGapMm: 2.5,     // marks -> ruled line (modified true/false)
+    writeInRuleMm: 34.0,
+    ruleStrokeMm: 0.3
+  };
+
+  /* ---------- Student number grid ----------------------------------- */
+
+  var IDGRID = {
+    digits: 8,             // fixed by the DSBE requirement
+    boxWidthMm: 2.8,
+    boxHeightMm: 3.4,
+    strokeMm: 0.3,
+    colPitchMm: 4.6,
+    rowPitchMm: 4.2,
+    labelWidthMm: 3.5,     // the digit 0-9, right-aligned beside its row
+    labelGapMm: 1.5,
+    writeBoxHeightMm: 6.0, // hand-written digit boxes above the grid
+    writeBoxWidthMm: 4.0
+  };
+
+  /* ---------- Typography (mm, cap-ish) ------------------------------ */
+
+  var TYPE = {
+    titleMm: 4.6,
+    schoolMm: 3.5,
+    deptMm: 2.9,
+    metaMm: 2.8,
+    fieldLabelMm: 2.3,
+    partTitleMm: 3.0,
+    choiceLabelMm: 2.6,
+    itemNoMm: 2.7,
+    idLabelMm: 2.4,
+    instructionMm: 2.5,
+    footerMm: 2.2
+  };
+
+  /* ---------- QR ----------------------------------------------------- */
+
+  var QR = {
+    sizeNarrowMm: 15.0,
+    sizeWideMm: 18.0,
+    quietZoneMm: 2.0,
+    payloadPrefix: 'ES2'
+  };
+
+  /* ---------- Calibration bar --------------------------------------- */
+
+  var CALIBRATION = {
+    lengthNarrowMm: 50.0,
+    lengthWideMm: 100.0,
+    tickEveryMm: 10.0,
+    tickHeightMm: 1.4,
+    strokeMm: 0.4
+  };
+
+  /* ---------- Scanner decision contract ----------------------------- */
+
+  /* Scanner decision thresholds.
+   *
+   * DELIBERATELY NOT in layoutHash. These are reading parameters, not
+   * printed geometry — they move no mark. Hashing them would mean every
+   * threshold tune invalidated every sheet already printed, including
+   * the very scans you tuned against.
+   *
+   * The decision is primarily RELATIVE. An absolute cut-off alone is
+   * fragile: it has to hold across pencil vs ballpen, fresh vs worn
+   * paper, sunlight vs fluorescent tubes. Separation between the darkest
+   * and second-darkest box in a row is far more stable than either
+   * value on its own, so `markedSeparation` carries most of the weight
+   * and `markedMin` only rules out an empty row.
+   */
+  var DECISION = {
+    markedMin: 0.12,         // floor: below this, nothing counts as ink
+    blankMax: 0.10,          // above this, a box is not clean paper
+    markedSeparation: 0.15,  // winner must beat the runner-up by this
+    multiMarkDeltaMax: 0.10, // closer than this = two real marks
+    minSamplePx: 6
+  };
+  // The floor is deliberately low. A faint pencil on grey photocopy paper
+  // reads around 0.20-0.25 fill, well under any "half dark" intuition, so
+  // a high floor rejects real answers. Separation does the discriminating:
+  // one box at 0.23 with the rest at 0.00 is unambiguous, while 0.23 vs
+  // 0.22 is two marks no matter how dark either one is.
+  // TODO(Batch 2, real scans): confirm against >=200 photographed sheets
+  // across pencil/ballpen and print/photocopy before this ships.
+
+  var TOLERANCES = {
+    maxRotationDeg: 12.0,
+    maxPerspectiveTiltDeg: 25.0,
+    maxUniformScaleErrorPct: 6.0,
+    maxLocalStretchPct: 1.5,
+    // Resolution is a density limit, not a size limit. A 92 mm narrow
+    // sheet needs far fewer pixels than a 258 mm one to be equally
+    // readable, so gating on the sheet's long edge in pixels refuses
+    // perfectly good captures of small sheets. What has to hold is that
+    // the sample window covers enough pixels to average: at 3 px/mm the
+    // 1.41 x 2.39 mm window is about 4 x 7 px, which survives blur and
+    // sensor noise. Below ~2 px/mm reads go wrong while still looking
+    // geometrically valid.
+    // Measured, not guessed: captures at 2.9 px/mm read 100% correctly,
+    // while 1.8 px/mm produced silent errors. 2.4 sits above the failure
+    // point with margin, without rejecting good hand-held photos.
+    minPxPerMm: 2.4,
+    // Registration error the pipeline must absorb. A box has two very
+    // different failure modes, so it gets two budgets:
+    //   soft — the sample window slides partly off its OWN box, so a
+    //          shaded box reads lighter. Degrades accuracy.
+    //   hard — the window touches the NEIGHBOURING box's ink, which
+    //          produces a wrong answer. Must never happen.
+    maxMarkCentreErrorMm: 0.50,
+    hardErrorSafetyFactor: 3.0
+  };
+
+  /* ---------- Brand (UI only — never printed on the sheet) ---------- */
+
+  var BRAND = {
+    institution: 'Unida Christian Colleges',
+    department: 'Department of Science in Basic Education',
+    developer: 'Mr. Lemuel Ramos, LPT',
+    uccGreen: '#14713C',
+    dsbeBlue: '#14548C'
+  };
+
+  var GRADE_LEVELS = ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4',
+    'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10',
+    'Grade 11', 'Grade 12'];
+
+  var PART_LABELS = ['Part I', 'Part II', 'Part III', 'Part IV', 'Part V',
+    'Part VI', 'Part VII', 'Part VIII', 'Part IX', 'Part X'];
+
+  /* ---------- Unit conversion --------------------------------------- */
+
+  var MM_PER_INCH = 25.4;
+  var MM_PER_PT = MM_PER_INCH / 72;
+  function mmToPx(mm, dpi) { return (mm / MM_PER_INCH) * dpi; }
+  function pxToMm(px, dpi) { return (px / dpi) * MM_PER_INCH; }
+  function mmToPt(mm) { return mm / MM_PER_PT; }
+
+  /* ---------- Derived helpers --------------------------------------- */
+
+  /** Marker centres for a sheet of the given size, in SHEET-local mm. */
+  function sheetMarkerCentres(wMm, hMm) {
+    var h = SHEET.markerSizeMm / 2;
+    var x0 = SHEET.markerInsetMm + h, y0 = SHEET.markerInsetMm + h;
+    var x1 = wMm - SHEET.markerInsetMm - h, y1 = hMm - SHEET.markerInsetMm - h;
+    return [
+      { id: 'TL',  role: 'homography', x: x0, y: y0 },
+      { id: 'TR',  role: 'homography', x: x1, y: y0 },
+      { id: 'BR',  role: 'homography', x: x1, y: y1 },
+      { id: 'BL',  role: 'homography', x: x0, y: y1 },
+      { id: 'KEY', role: 'orientation',
+        x: x0 + SHEET.keyFraction * (x1 - x0), y: y1 }
+    ];
+  }
+
+  /** Sample + white-ring geometry for one mark box. */
+  function markRegions() {
+    var w = MARK.widthMm, h = MARK.heightMm;
+    return {
+      sampleWidthMm: round3(w * (1 - 2 * MARK.sampleInsetXFactor)),
+      sampleHeightMm: round3(h * (1 - 2 * MARK.sampleInsetYFactor)),
+      whiteRingInnerHalfWMm: round3(w / 2 + MARK.whiteRingGapMm),
+      whiteRingInnerHalfHMm: round3(h / 2 + MARK.whiteRingGapMm),
+      whiteRingOuterHalfWMm: round3(w / 2 + MARK.whiteRingGapMm + MARK.whiteRingWidthMm),
+      whiteRingOuterHalfHMm: round3(h / 2 + MARK.whiteRingGapMm + MARK.whiteRingWidthMm)
+    };
+  }
+
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+
+  var API = {
+    SPEC_VERSION: '2.0.0',
+    PAPER: PAPER, PAGE: PAGE, SHEET: SHEET, MARK: MARK, GRID: GRID,
+    IDGRID: IDGRID, TYPE: TYPE, QR: QR, CALIBRATION: CALIBRATION,
+    DECISION: DECISION, TOLERANCES: TOLERANCES, BRAND: BRAND,
+    GRADE_LEVELS: GRADE_LEVELS, PART_LABELS: PART_LABELS,
+    MM_PER_INCH: MM_PER_INCH, MM_PER_PT: MM_PER_PT,
+    mmToPx: mmToPx, pxToMm: pxToMm, mmToPt: mmToPt,
+    sheetMarkerCentres: sheetMarkerCentres, markRegions: markRegions
+  };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/itemtypes.js ===== */
+/* =====================================================================
+ * EduScan PH — Item Type Registry
+ * ---------------------------------------------------------------------
+ * Every assessment type a teacher can choose, and what it means
+ * GEOMETRICALLY. Many types are pedagogically distinct but produce the
+ * same marks (Best Answer and Scenario-Based MC are both "choose one
+ * of N"), so the registry separates the two concerns: `family` drives
+ * layout, everything else drives the UI and, later, the grading engine.
+ *
+ * families
+ *   choice      : one row of labelled boxes; teacher picks which labels
+ *   fixed       : one row of boxes with a fixed, non-editable label set
+ *   fixed_write : fixed boxes plus a ruled correction line
+ *   write       : ruled lines only, no boxes (AI-assisted grading)
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var ALPHABET = ['A','B','C','D','E','F','G','H','I','J'];
+
+  function choice(id, name, opts) {
+    opts = opts || {};
+    return {
+      id: id, name: name, group: 'selection', family: 'choice',
+      editableChoices: true,
+      minChoices: opts.min || 2,
+      maxChoices: opts.max || 10,
+      defaultChoices: opts.def || 4,
+      labelSet: ALPHABET,
+      multiSelect: !!opts.multi,
+      note: opts.note || null
+    };
+  }
+
+  function fixed(id, name, labels, opts) {
+    opts = opts || {};
+    return {
+      id: id, name: name, group: 'selection',
+      family: opts.write ? 'fixed_write' : 'fixed',
+      editableChoices: false,
+      labelSet: labels, defaultChoices: labels.length,
+      minChoices: labels.length, maxChoices: labels.length,
+      multiSelect: !!opts.multi,
+      writeRuleMm: opts.write || null,
+      note: opts.note || null
+    };
+  }
+
+  function write(id, name, lines, columns, note) {
+    return {
+      id: id, name: name, group: 'supply', family: 'write',
+      editableChoices: false,
+      defaultLines: lines, columns: columns,
+      grading: 'ai_assisted', note: note || null
+    };
+  }
+
+  /* ---------- Selection types (16) ---------------------------------- */
+
+  var SELECTION = [
+    choice('multiple_choice',        'Multiple Choice'),
+    fixed ('true_false',             'True or False', ['T','F']),
+    fixed ('modified_true_false',    'Modified True or False', ['T','F'],
+           { write: 34.0, note: 'Boxes plus a ruled line for the correction.' }),
+    choice('matching',               'Matching Type', { def: 5, max: 10 }),
+    choice('multiple_response',      'Multiple Response',
+           { multi: true, note: 'Students may shade more than one box.' }),
+    fixed ('yes_no',                 'Yes or No', ['Y','N']),
+    fixed ('alternative_response',   'Alternative Response', ['A','B']),
+    choice('assertion_reason',       'Assertion–Reason', { def: 5, min: 4, max: 5 }),
+    choice('best_answer',            'Best Answer'),
+    choice('classification',         'Classification', { def: 4, max: 8 }),
+    choice('sequence_ordering',      'Sequence / Ordering', { def: 5, max: 10 }),
+    choice('scenario_mc',            'Scenario-Based Multiple Choice'),
+    choice('problem_solving_mc',     'Problem-Solving Multiple Choice'),
+    choice('data_interpretation_mc', 'Data Interpretation Multiple Choice'),
+    choice('negative_mc',            'Negative / EXCEPT Multiple Choice'),
+    choice('completion_mc',          'Completion-Type Multiple Choice')
+  ];
+
+  /* ---------- Supply types (16) ------------------------------------- */
+  /* defaultLines and columns are starting points the teacher can
+   * override per part; they only affect how much sheet space is used. */
+
+  var SUPPLY = [
+    write('fill_in_the_blank',   'Fill-in-the-Blank',           1, 2),
+    write('completion',          'Completion',                  1, 2),
+    write('identification',      'Identification',              1, 2),
+    write('short_answer',        'Short Answer',                2, 2),
+    write('enumeration',         'Enumeration',                 4, 2,
+          'One ruled line per expected entry.'),
+    write('listing',             'Listing',                     4, 2),
+    write('definition',          'Definition',                  2, 2),
+    write('description',         'Description',                 3, 1),
+    write('series_completion',   'Series / Pattern Completion', 1, 2),
+    write('calculation',         'Calculation / Computation',   5, 1,
+          'Space for solution work, not just the answer.'),
+    write('problem_solving',     'Problem Solving',             5, 1),
+    write('structured_response', 'Structured Response',         4, 1),
+    write('constructed_response','Constructed Response',        5, 1),
+    write('restricted_essay',    'Restricted-Response Essay',   8, 1),
+    write('extended_essay',      'Extended-Response Essay',    14, 1),
+    write('essay',               'Essay',                      12, 1)
+  ];
+
+  var ALL = SELECTION.concat(SUPPLY);
+  var BY_ID = {};
+  ALL.forEach(function (t) { BY_ID[t.id] = t; });
+
+  function get(id) {
+    var t = BY_ID[id];
+    if (!t) throw new Error('Unknown item type: ' + id);
+    return t;
+  }
+
+  function isSelection(id) { return get(id).group === 'selection'; }
+  function isSupply(id)    { return get(id).group === 'supply'; }
+
+  /** Labels actually printed for a part, honouring the teacher's picks. */
+  function resolveLabels(part) {
+    var t = get(part.type);
+    if (t.family === 'write') return [];
+    if (!t.editableChoices) return t.labelSet.slice();
+    if (Array.isArray(part.choices) && part.choices.length >= 2) {
+      // Keep the teacher's set but always print in alphabet order.
+      return t.labelSet.filter(function (l) { return part.choices.indexOf(l) >= 0; });
+    }
+    return t.labelSet.slice(0, t.defaultChoices);
+  }
+
+  var API = {
+    ALPHABET: ALPHABET,
+    SELECTION_TYPES: SELECTION,
+    SUPPLY_TYPES: SUPPLY,
+    ALL_TYPES: ALL,
+    getType: get,
+    isSelectionType: isSelection,
+    isSupplyType: isSupply,
+    resolveLabels: resolveLabels
+  };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/hash.js ===== */
+/* =====================================================================
+ * EduScan PH — Layout Hash (v2)
+ * ---------------------------------------------------------------------
+ * A short, stable fingerprint of everything that affects SCANNING.
+ *
+ * The generator stamps it into the QR payload; the scanner recomputes it
+ * from the layout it fetched by testId and refuses to grade on mismatch.
+ * This is the guard against the worst failure mode in an OMR system — a
+ * sheet printed from one geometry read with another, which produces
+ * confidently wrong scores instead of an error.
+ *
+ * EXCLUDED (cosmetic — old printed sheets keep scanning): test title,
+ * department, grade level, subject, part titles, directions text.
+ *
+ * FNV-1a 32-bit: no dependencies, identical in browser, Node and Apps
+ * Script.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  function fnv1a32(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  // Quantise to 0.01 mm. Float noise from a different JS engine must not
+  // change the fingerprint; 0.01 mm is far below the error budget.
+  function q(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return String(v);
+    return (Math.round(v * 100) / 100).toFixed(2);
+  }
+
+  function layoutHash(layout) {
+    var p = [];
+    p.push('v', layout.specVersion, 'paper', layout.paper.id,
+           q(layout.paper.widthMm), q(layout.paper.heightMm));
+
+    var mt = layout.markTemplate, R = mt.regions;
+    p.push('mk', q(mt.widthMm), q(mt.heightMm), q(mt.rowPitchMm),
+           q(mt.choicePitchMm), q(R.sampleWidthMm), q(R.sampleHeightMm),
+           q(R.whiteRingInnerHalfWMm), q(R.whiteRingOuterHalfWMm),
+           q(R.whiteRingInnerHalfHMm), q(R.whiteRingOuterHalfHMm));
+
+    var rt = layout.markerTemplate;
+    p.push('rg', q(rt.sizeMm), q(rt.quietZoneMm));
+
+    // Decision thresholds are intentionally NOT hashed. They are reading
+    // parameters and move no mark, so tuning them must not invalidate
+    // sheets that are already printed — otherwise the first real-world
+    // calibration would void the very papers it was calibrated on.
+
+    layout.sheets.forEach(function (s) {
+      p.push('S', String(s.index), q(s.widthMm), q(s.heightMm));
+
+      s.markers.forEach(function (m) {
+        p.push(m.id, q(m.cxMm), q(m.cyMm), q(m.sizeMm));
+      });
+      s.timingMarks.forEach(function (t) {
+        p.push('t', String(t.rowIndex), q(t.cxMm), q(t.cyMm));
+      });
+
+      if (s.studentNumber) {
+        s.studentNumber.columns.forEach(function (c) {
+          c.marks.forEach(function (m) {
+            p.push('i', String(c.digitIndex), m.choice, q(m.cxMm), q(m.cyMm),
+                   q(m.widthMm), q(m.heightMm));
+          });
+        });
+      }
+
+      s.items.forEach(function (it) {
+        p.push('n', String(it.itemNo), it.partId, it.type,
+               it.multiSelect ? 'M' : 's');
+        it.marks.forEach(function (m) {
+          p.push(m.choice, q(m.cxMm), q(m.cyMm), q(m.widthMm), q(m.heightMm));
+        });
+      });
+
+      s.responseAreas.forEach(function (ra) {
+        p.push('w', String(ra.itemNo), ra.partId, ra.type,
+               q(ra.boundsMm.xMm), q(ra.boundsMm.yMm),
+               q(ra.boundsMm.widthMm), q(ra.boundsMm.heightMm));
+      });
+    });
+
+    // Sheet placement matters: the scanner locates a sheet by its markers
+    // in page space when a whole page is photographed rather than a
+    // single cut-out sheet.
+    layout.pages.forEach(function (pg) {
+      p.push('P', String(pg.index));
+      pg.slots.forEach(function (sl) {
+        p.push(String(sl.sheetIndex), q(sl.xMm), q(sl.yMm));
+      });
+    });
+
+    return ('00000000' + fnv1a32(p.join('|')).toString(16)).slice(-8);
+  }
+
+  var API = { fnv1a32: fnv1a32, layoutHash: layoutHash };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/layout.js ===== */
+/* =====================================================================
+ * EduScan PH — Sheet Layout Engine (v2)
+ * ---------------------------------------------------------------------
+ * config -> resolved layout
+ *
+ * Two nested ideas:
+ *   SHEET : one scannable unit. Its HEIGHT is computed from content, so
+ *           a 10-item quiz is a small card and a 100-item test is a full
+ *           page. Each sheet carries its own markers, QR and calibration
+ *           bar, so it is independently scannable once cut out.
+ *   PAGE  : physical paper. It tiles as many sheets as fit — several
+ *           copies of a short quiz on one sheet of paper is the single
+ *           biggest photocopy saving available to a school.
+ *
+ * Requires constants.js, itemtypes.js, hash.js.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var G = root.ESGeom;
+  if (!G || !G.MARK) throw new Error('constants.js must load before layout.js');
+
+  var EPS = 1e-6;
+
+  // Vertical space finishSheet() consumes below the last band: the
+  // calibration bar, the identity line, and 1 mm of slack. Every band
+  // already leaves a 3 mm gap beneath itself, so finishSheet must NOT
+  // add another one — doing so let a sheet overshoot the page height by
+  // exactly that gap, which silently produced unprintable sheets.
+  // 3 mm band gap + up to 11.2 mm of footer (bar, wrapped print warning,
+  // identity line) + 1 mm slack.
+  var FOOTER_RESERVE_MM = 15.0;
+
+  /* Word-wrap for text the reader actually needs — directions, the print
+   * warning, a long test title. The layout engine has no font metrics
+   * (it must run identically in Apps Script), so it estimates the average
+   * glyph as a fraction of the em and errs narrow. The renderers then
+   * shrink-to-fit any line that still overruns, so an underestimate
+   * degrades to slightly small text rather than to a clipped sentence. */
+  var GLYPH_EM = { normal: 0.55, bold: 0.58 };
+
+  function wrapText(str, widthMm, sizeMm, bold, maxLines) {
+    var per = sizeMm * (bold ? GLYPH_EM.bold : GLYPH_EM.normal);
+    var maxChars = Math.max(8, Math.floor(widthMm / per));
+    var words = String(str).split(/\s+/).filter(Boolean);
+    var lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (t.length <= maxChars) { cur = t; return; }
+      if (cur) lines.push(cur);
+      cur = w;
+    });
+    if (cur) lines.push(cur);
+    if (!lines.length) lines = [''];
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] += '…';
+    }
+    return lines;
+  }
+
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+
+  /* ---------- diagnostics ------------------------------------------- *
+   * The engine places everything itself. Where a teacher's settings
+   * cannot be honoured exactly it either adjusts and says so
+   * (`corrections`), or — when no adjustment yields a scannable sheet —
+   * refuses and says why (`blockers`). A blocker disables printing;
+   * a silently wrong sheet is far worse than a blocked one.           */
+
+  function newDiag() { return { corrections: [], blockers: [] }; }
+
+  function addCorrection(d, code, message) {
+    if (d && !d.corrections.some(function (x) { return x.code === code; })) {
+      d.corrections.push({ code: code, message: message });
+    }
+  }
+  function addBlocker(d, code, message) {
+    if (d && !d.blockers.some(function (x) { return x.code === code; })) {
+      d.blockers.push({ code: code, message: message });
+    }
+  }
+
+  /* ================= measurement helpers ============================ */
+
+  function itemBlockWidthMm(part, labels) {
+    var t = G.getType(part.type);
+    var w = G.GRID.labelWidthMm + G.GRID.labelGapMm +
+            (labels.length - 1) * G.MARK.choicePitchMm + G.MARK.widthMm;
+    if (t.family === 'fixed_write') w += G.GRID.writeInGapMm + (t.writeRuleMm || 34);
+    return w;
+  }
+
+  function writeLinePitchMm() { return 6.4; }
+  function writeItemGapMm() { return 2.6; }
+
+  function linesFor(part) {
+    var t = G.getType(part.type);
+    return Math.max(1, part.linesPerItem || t.defaultLines);
+  }
+
+  function mark(choice, cx, cy) {
+    var R = G.markRegions();
+    return {
+      choice: choice,
+      cxMm: r2(cx), cyMm: r2(cy),
+      widthMm: G.MARK.widthMm, heightMm: G.MARK.heightMm,
+      sampleWidthMm: R.sampleWidthMm, sampleHeightMm: R.sampleHeightMm,
+      whiteRingInnerHalfWMm: R.whiteRingInnerHalfWMm,
+      whiteRingInnerHalfHMm: R.whiteRingInnerHalfHMm,
+      whiteRingOuterHalfWMm: R.whiteRingOuterHalfWMm,
+      whiteRingOuterHalfHMm: R.whiteRingOuterHalfHMm
+    };
+  }
+
+  /* ================= validation ===================================== */
+
+  function validate(config) {
+    var e = [];
+    if (!config || typeof config !== 'object') return ['config must be an object'];
+    if (!config.testId) e.push('testId is required');
+    if (!Array.isArray(config.parts) || !config.parts.length) {
+      e.push('at least one part is required');
+    }
+    (config.parts || []).forEach(function (p, i) {
+      var w = 'parts[' + i + ']';
+      var t;
+      try { t = G.getType(p.type); }
+      catch (err) { e.push(w + ': ' + err.message); return; }
+      if (!(p.count >= 1 && p.count <= 100)) {
+        e.push(w + ': number of items must be 1..100');
+      }
+      if (t.editableChoices && Array.isArray(p.choices)) {
+        if (p.choices.length < t.minChoices) {
+          e.push(w + ': choose at least ' + t.minChoices + ' options');
+        }
+        if (p.choices.length > t.maxChoices) {
+          e.push(w + ': at most ' + t.maxChoices + ' options');
+        }
+      }
+    });
+    return e;
+  }
+
+  /* ================= sheet shell ==================================== */
+
+  function newSheet(index, widthMm, isFirst) {
+    return {
+      index: index, isFirst: isFirst,
+      widthMm: widthMm, heightMm: 0,
+      contentLeftMm: G.SHEET.paddingLeftMm,
+      contentRightMm: r2(widthMm - G.SHEET.paddingMm),
+      contentTopMm: G.SHEET.paddingMm,
+      markers: [], timingMarks: [], bands: [], items: [],
+      responseAreas: [], studentNumber: null, header: null,
+      footer: null, qr: null, rules: [], texts: [], boxes: []
+    };
+  }
+
+  function contentWidth(s) { return s.contentRightMm - s.contentLeftMm; }
+
+  function finishSheet(s, config, sheetCount) {
+    // Footer: calibration bar + identity line, then the sheet closes.
+    var wide = s.widthMm > (G.SHEET.widthNarrowMm + G.SHEET.widthWideMm) / 2;
+    var calLen = wide ? G.CALIBRATION.lengthWideMm : G.CALIBRATION.lengthNarrowMm;
+    var y = s.cursorYMm;   // bands already leave 3 mm below themselves
+
+    // The print-scale warning is the difference between a sheet that
+    // scans and one that does not, so it never gets truncated: if there
+    // is no room beside the bar it goes underneath, full width.
+    var barX2 = r2(s.contentLeftMm + calLen);
+    var sideRoom = r2(s.contentRightMm - barX2 - 2.5);
+    var caption = 'Must measure ' + calLen + ' mm — print at 100%, no "Fit to page"';
+    var below = sideRoom < 38;
+
+    s.footer = {
+      calibration: {
+        x1Mm: s.contentLeftMm, x2Mm: barX2,
+        yMm: r2(y + 2.0), lengthMm: calLen,
+        tickEveryMm: G.CALIBRATION.tickEveryMm,
+        tickHeightMm: G.CALIBRATION.tickHeightMm,
+        caption: caption,
+        captionXMm: below ? s.contentLeftMm : r2(barX2 + 2.5),
+        captionBaselineYMm: below ? r2(y + 5.6) : r2(y + 2.8),
+        captionMaxWMm: below ? r2(s.contentRightMm - s.contentLeftMm) : sideRoom,
+        captionSizeMm: 2.0
+      },
+      label: {
+        text: config.testId + '  ·  Sheet ' + (s.index + 1) + ' of ' + sheetCount,
+        anchorXMm: s.contentRightMm,
+        baselineYMm: r2(y + (below ? 9.4 : 6.2)),
+        sizeMm: G.TYPE.footerMm, align: 'end'
+      }
+    };
+    y += below ? 11.2 : 8.0;
+
+    s.heightMm = r2(Math.max(G.SHEET.minHeightMm, y + G.SHEET.paddingMm));
+    s.markers = G.sheetMarkerCentres(s.widthMm, s.heightMm).map(function (m) {
+      return { id: m.id, role: m.role, cxMm: r2(m.x), cyMm: r2(m.y),
+               sizeMm: G.SHEET.markerSizeMm, quietZoneMm: G.SHEET.markerQuietMm };
+    });
+    s.frame = {
+      xMm: s.markers[0].cxMm, yMm: s.markers[0].cyMm,
+      widthMm: r2(s.markers[1].cxMm - s.markers[0].cxMm),
+      heightMm: r2(s.markers[3].cyMm - s.markers[0].cyMm)
+    };
+    delete s.cursorYMm;
+    return s;
+  }
+
+  /* ================= header ========================================= */
+
+  function buildHeader(s, config, wide, diag) {
+    s.__diag = diag;
+    var h = config.header || {};
+    var sn = (config.studentInfo || {}).showStudentNumber !== false;
+    var qrSize = wide ? G.QR.sizeWideMm : G.QR.sizeNarrowMm;
+    var y = s.contentTopMm;
+
+    // On a narrow sheet a top-right QR leaves only ~41 mm for the header
+    // text, which truncates the institution name. Park it beside the
+    // student-number grid instead — there is always free width there —
+    // so the header can use the full content width.
+    var qrTopRight = wide || !sn || !s.isFirst;
+
+    s.qr = {
+      xMm: r2(s.contentRightMm - qrSize), yMm: y, sizeMm: qrSize,
+      quietZoneMm: G.QR.quietZoneMm, payload: null
+    };
+    var textRight = qrTopRight ? r2(s.qr.xMm - 3.0) : s.contentRightMm;
+    var textW = r2(textRight - s.contentLeftMm);
+
+    if (!s.isFirst) {
+      s.texts.push({ text: (h.title || 'Answer Sheet') + ' — continued',
+        xMm: s.contentLeftMm, baselineYMm: r2(y + G.TYPE.deptMm),
+        sizeMm: G.TYPE.deptMm, bold: true, maxWidthMm: textW });
+      y += G.TYPE.deptMm + 2.0;
+      y = studentLines(s, y, wide, true);
+      s.cursorYMm = y + 1.5;
+      return;
+    }
+
+    /* --- institution block --- */
+    if (h.title) {
+      wrapText(h.title, textW, G.TYPE.titleMm, true, 2).forEach(function (ln, i) {
+        s.texts.push({ text: ln, xMm: s.contentLeftMm,
+          baselineYMm: r2(y + G.TYPE.titleMm + i * (G.TYPE.titleMm + 1.0)),
+          sizeMm: G.TYPE.titleMm, bold: true, maxWidthMm: textW });
+        if (i > 0) y += G.TYPE.titleMm + 1.0;
+      });
+      y += G.TYPE.titleMm + 1.8;
+    }
+    s.texts.push({ text: G.BRAND.institution, xMm: s.contentLeftMm,
+      baselineYMm: r2(y + G.TYPE.schoolMm), sizeMm: G.TYPE.schoolMm,
+      bold: true, maxWidthMm: textW });
+    y += G.TYPE.schoolMm + 1.3;
+
+    if (h.department) {
+      s.texts.push({ text: h.department, xMm: s.contentLeftMm,
+        baselineYMm: r2(y + G.TYPE.deptMm), sizeMm: G.TYPE.deptMm,
+        maxWidthMm: textW });
+      y += G.TYPE.deptMm + 1.3;
+    }
+
+    var meta = [h.gradeLevel, h.subject].filter(Boolean).join('   ·   ');
+    if (meta) {
+      s.texts.push({ text: meta, xMm: s.contentLeftMm,
+        baselineYMm: r2(y + G.TYPE.metaMm), sizeMm: G.TYPE.metaMm,
+        maxWidthMm: textW });
+      y += G.TYPE.metaMm + 1.6;
+    }
+
+    if (qrTopRight) y = Math.max(y, s.qr.yMm + qrSize);
+    y += 2.0;
+    s.rules.push({ x1Mm: s.contentLeftMm, x2Mm: s.contentRightMm,
+      yMm: r2(y), strokeMm: 0.5 });
+    y += 3.2;
+
+    y = studentLines(s, y, wide, false);
+
+    /* --- student number grid + instructions --- */
+    if (!qrTopRight) s.qr.yMm = r2(y);   // sits beside the grid
+    var gridW = sn ? (G.IDGRID.labelWidthMm + G.IDGRID.labelGapMm +
+      (G.IDGRID.digits - 1) * G.IDGRID.colPitchMm + G.IDGRID.boxWidthMm) : 0;
+    var insLines = splitInstructions(config.instructions);
+    var sideBySide = wide && sn && insLines.length &&
+                     contentWidth(s) - gridW - 6 >= 60;
+
+    var yGrid = y, yIns = y;
+    if (sn) yGrid = buildStudentNumber(s, y, s.contentLeftMm);
+    if (insLines.length) {
+      var ix = sideBySide ? r2(s.contentLeftMm + gridW + 6) : s.contentLeftMm;
+      var iw = sideBySide ? r2(s.contentRightMm - ix) : contentWidth(s);
+      var iy = sideBySide ? y : (sn ? yGrid + 2.5 : y);
+      yIns = buildInstructions(s, iy, ix, iw, insLines);
+    }
+    s.cursorYMm = Math.max(yGrid, yIns) + 3.0;
+  }
+
+  /* How far right a row may run at this height. On a continuation sheet
+   * the QR sits top-right level with the name and section lines, and a
+   * rule drawn to the full content width runs straight underneath it. */
+  function rightEdgeAt(s, yTop, yBottom) {
+    if (!s.qr) return s.contentRightMm;
+    var q1 = s.qr.yMm - 1.0, q2 = s.qr.yMm + s.qr.sizeMm + 1.0;
+    if (yBottom < q1 || yTop > q2) return s.contentRightMm;
+    return r2(s.qr.xMm - 3.0);
+  }
+
+  function studentLines(s, y, wide, compact) {
+    var lab = G.TYPE.fieldLabelMm;
+    function field(label, x1, x2, labelY, ruleY) {
+      s.texts.push({ text: label, xMm: x1, baselineYMm: r2(labelY),
+        sizeMm: lab, maxWidthMm: r2(x2 - x1) });
+      s.rules.push({ x1Mm: x1, x2Mm: x2, yMm: r2(ruleY), strokeMm: 0.4 });
+    }
+
+    // Each row is measured on its own, so only the rows that actually sit
+    // beside the QR are shortened; the rest keep the full width.
+    var labelY = y + lab, ruleY = y + lab + 4.6;
+    var right = rightEdgeAt(s, y, ruleY);
+    field('NAME (Last Name, First Name, M.I.)', s.contentLeftMm, right, labelY, ruleY);
+    y += lab + 6.4;
+
+    labelY = y + lab; ruleY = y + lab + 4.6;
+    right = rightEdgeAt(s, y, ruleY);
+    var mid = r2(s.contentLeftMm + (right - s.contentLeftMm) * 0.55);
+    field('SECTION', s.contentLeftMm, r2(mid - 4), labelY, ruleY);
+    field('DATE', mid, right, labelY, ruleY);
+    y += lab + 6.4;
+    return compact ? y : y + 1.0;
+  }
+
+  function buildStudentNumber(s, y, x) {
+    s.texts.push({ text: 'STUDENT NUMBER', xMm: x,
+      baselineYMm: r2(y + G.TYPE.idLabelMm), sizeMm: G.TYPE.idLabelMm, bold: true });
+    y += G.TYPE.idLabelMm + 1.6;
+
+    var firstCx = x + G.IDGRID.labelWidthMm + G.IDGRID.labelGapMm +
+                  G.IDGRID.boxWidthMm / 2;
+    var cols = [];
+    var boxTop = y;
+    for (var k = 0; k < G.IDGRID.digits; k++) {
+      var cx = firstCx + k * G.IDGRID.colPitchMm;
+      s.boxes.push({ kind: 'writebox',
+        xMm: r2(cx - G.IDGRID.writeBoxWidthMm / 2), yMm: r2(boxTop),
+        wMm: G.IDGRID.writeBoxWidthMm, hMm: G.IDGRID.writeBoxHeightMm,
+        strokeMm: 0.4 });
+      cols.push({ digitIndex: k, cxMm: r2(cx), marks: [] });
+    }
+    y += G.IDGRID.writeBoxHeightMm + 2.0;
+
+    var firstCy = y + G.IDGRID.boxHeightMm / 2;
+    for (var v = 0; v <= 9; v++) {
+      var cy = firstCy + v * G.IDGRID.rowPitchMm;
+      s.texts.push({ text: String(v),
+        xMm: r2(x + G.IDGRID.labelWidthMm), baselineYMm: r2(cy + 0.9),
+        sizeMm: G.TYPE.idLabelMm, align: 'end' });
+      for (var c = 0; c < cols.length; c++) {
+        var m = mark(String(v), cols[c].cxMm, cy);
+        m.widthMm = G.IDGRID.boxWidthMm; m.heightMm = G.IDGRID.boxHeightMm;
+        m.sampleWidthMm = r3(G.IDGRID.boxWidthMm * 0.56);
+        m.sampleHeightMm = r3(G.IDGRID.boxHeightMm * 0.64);
+        cols[c].marks.push(m);
+      }
+    }
+    y += 10 * G.IDGRID.rowPitchMm;
+
+    s.studentNumber = {
+      digits: G.IDGRID.digits, columns: cols,
+      boundsMm: { leftMm: r2(x), topMm: r2(boxTop), rightMm: r2(firstCx +
+        (G.IDGRID.digits - 1) * G.IDGRID.colPitchMm + G.IDGRID.boxWidthMm / 2),
+        bottomMm: r2(y) }
+    };
+    return y;
+  }
+
+  function splitInstructions(text) {
+    if (!text) return [];
+    return String(text).split(/\r?\n/)
+      .map(function (l) { return l.trim(); })
+      .filter(function (l) { return l.length > 0; })
+      .slice(0, 10);
+  }
+
+  function buildInstructions(s, y, x, w, lines) {
+    var lh = 3.9, pad = 2.2, tw = r2(w - pad * 2);
+
+    // Directions are the one thing on the sheet a student must be able
+    // to read in full, so they wrap rather than truncate. Each authored
+    // line keeps its own bullet; overflow continues on the next row.
+    // Hanging indent via an x-offset, not leading spaces: SVG collapses
+    // whitespace by default and PDF text placement ignores it entirely.
+    var bulletIndent = 2.6;
+    var flat = [];
+    lines.forEach(function (ln) {
+      wrapText(ln, tw - bulletIndent, G.TYPE.instructionMm, false, 4)
+        .forEach(function (w2, i) {
+          flat.push({ text: i === 0 ? '• ' + w2 : w2,
+                      dx: i === 0 ? 0 : bulletIndent });
+        });
+    });
+    if (flat.length > 14) {
+      flat = flat.slice(0, 14);
+      addCorrection(s.__diag, 'directions_shortened',
+        'The directions were shortened to fit the sheet. Keep them to about ' +
+        'four short lines so students can read them.');
+    }
+
+    var h = pad + G.TYPE.instructionMm + 1.6 + flat.length * lh + pad;
+    s.boxes.push({ kind: 'instructions', xMm: r2(x), yMm: r2(y),
+      wMm: r2(w), hMm: r2(h), strokeMm: 0.4 });
+    s.texts.push({ text: 'DIRECTIONS', xMm: r2(x + pad),
+      baselineYMm: r2(y + pad + G.TYPE.instructionMm),
+      sizeMm: G.TYPE.instructionMm, bold: true });
+    flat.forEach(function (ln, i) {
+      s.texts.push({ text: ln.text, xMm: r2(x + pad + ln.dx),
+        baselineYMm: r2(y + pad + G.TYPE.instructionMm + 1.6 + (i + 1) * lh - 1),
+        sizeMm: G.TYPE.instructionMm, maxWidthMm: tw });
+    });
+    return y + h;
+  }
+
+  /* ================= part placement ================================= */
+
+  function placeSelectionPart(ctx, part, labels) {
+    var blockW = itemBlockWidthMm(part, labels);
+    var t = G.getType(part.type);
+    var remaining = part.count, itemNo = 1, bandNo = 0, stalled = 0;
+
+    while (remaining > 0) {
+      var s = ctx.sheet;
+      var cw = contentWidth(s);
+      var cols = Math.max(1, Math.floor((cw + G.GRID.gutterMm) /
+                                        (blockW + G.GRID.gutterMm)));
+      var avail = ctx.maxContentBottomMm - s.cursorYMm;
+      var rowsAvail = Math.floor((avail - G.GRID.headerBandMm) / G.MARK.rowPitchMm);
+
+      // A fresh sheet that still cannot fit a single row means no amount
+      // of paper will help — bail out instead of looping forever.
+      if (rowsAvail < 1) {
+        if (!s.bands.length && !s.items.length && !s.responseAreas.length) stalled++;
+        if (stalled >= 2) {
+          addBlocker(ctx.diag, 'no_room_for_items',
+            'There is no room left for "' + (part.title || t.name) +
+            '". Shorten the directions, turn off the Student Number grid, ' +
+            'or use a larger paper size.');
+          return;
+        }
+        ctx.newSheet();
+        continue;
+      }
+      stalled = 0;
+
+      var rows = Math.min(rowsAvail, Math.ceil(remaining / cols));
+      var take = Math.min(remaining, rows * cols);
+      var bandTop = s.cursorYMm;
+      var rowsTop = bandTop + G.GRID.headerBandMm;
+
+      var band = {
+        partId: part.id, bandIndex: bandNo,
+        title: (part.label ? part.label + '. ' : '') + (part.title || t.name) +
+               (bandNo > 0 ? ' (cont.)' : ''),
+        titleBaselineYMm: r2(bandTop + G.TYPE.partTitleMm),
+        titleMaxWidthMm: r2(cw), titleSizeMm: G.TYPE.partTitleMm,
+        topMm: r2(bandTop), rowsTopMm: r2(rowsTop), rows: rows, columns: cols,
+        rowPitchMm: G.MARK.rowPitchMm, columnHeaders: []
+      };
+
+      for (var c = 0; c < cols; c++) {
+        var colX = s.contentLeftMm + c * (blockW + G.GRID.gutterMm);
+        var firstCx = colX + G.GRID.labelWidthMm + G.GRID.labelGapMm +
+                      G.MARK.widthMm / 2;
+        band.columnHeaders.push({
+          xMm: r2(colX), blockWidthMm: r2(blockW),
+          labels: labels.map(function (ch, j) {
+            return { text: ch, cxMm: r2(firstCx + j * G.MARK.choicePitchMm),
+              baselineYMm: r2(rowsTop - 1.4), sizeMm: G.TYPE.choiceLabelMm };
+          })
+        });
+
+        for (var rr = 0; rr < rows; rr++) {
+          var idx = c * rows + rr;
+          if (idx >= take) break;
+          var cy = rowsTop + G.MARK.rowPitchMm * (rr + 0.5);
+          var marks = labels.map(function (ch, j) {
+            return mark(ch, firstCx + j * G.MARK.choicePitchMm, cy);
+          });
+          var item = {
+            itemNo: ctx.nextItemNo + idx, partId: part.id, type: part.type,
+            multiSelect: !!t.multiSelect,
+            sheetIndex: s.index, columnIndex: c, rowIndex: rr,
+            label: { text: String(ctx.nextItemNo + idx),
+              anchorXMm: r2(colX + G.GRID.labelWidthMm), anchorYMm: r2(cy),
+              sizeMm: G.TYPE.itemNoMm, align: 'end' },
+            marks: marks
+          };
+          if (t.family === 'fixed_write') {
+            var lastCx = firstCx + G.MARK.choicePitchMm * (labels.length - 1);
+            item.writeIn = {
+              x1Mm: r2(lastCx + G.MARK.widthMm / 2 + G.GRID.writeInGapMm),
+              x2Mm: r2(colX + blockW), yMm: r2(cy + G.MARK.heightMm / 2)
+            };
+          }
+          s.items.push(item);
+          if (rr > (s.__maxRow || -1)) s.__maxRow = rr;
+        }
+      }
+
+      s.bands.push(band);
+      addTimingMarks(s, rowsTop, rows, G.MARK.rowPitchMm);
+      s.cursorYMm = rowsTop + rows * G.MARK.rowPitchMm + 3.0;
+      ctx.nextItemNo += take;
+      remaining -= take;
+      bandNo++;
+      itemNo += take;
+    }
+  }
+
+  function placeSupplyPart(ctx, part) {
+    var t = G.getType(part.type);
+    var lines = linesFor(part);
+    var lp = writeLinePitchMm(), gap = writeItemGapMm();
+    var itemH = lines * lp + gap;
+    var remaining = part.count, bandNo = 0, stalled = 0;
+
+    while (remaining > 0) {
+      var s = ctx.sheet;
+      var cw = contentWidth(s);
+      var cols = Math.max(1, Math.min(t.columns,
+        Math.floor((cw + G.GRID.gutterMm) / (52 + G.GRID.gutterMm))));
+      var colW = (cw - G.GRID.gutterMm * (cols - 1)) / cols;
+      var avail = ctx.maxContentBottomMm - s.cursorYMm;
+      var rowsAvail = Math.floor((avail - G.GRID.headerBandMm) / itemH);
+
+      // One written answer cannot be split across sheets, so if a fresh
+      // sheet still cannot hold it, the line count is simply too large.
+      if (rowsAvail < 1) {
+        if (!s.bands.length && !s.items.length && !s.responseAreas.length) stalled++;
+        if (stalled >= 2) {
+          addBlocker(ctx.diag, 'item_too_tall',
+            '"' + (part.title || t.name) + '" asks for ' + lines +
+            ' ruled lines per item, which is taller than one sheet. ' +
+            'Reduce the lines per item or use a larger paper size.');
+          return;
+        }
+        ctx.newSheet();
+        continue;
+      }
+      stalled = 0;
+
+      var rows = Math.min(rowsAvail, Math.ceil(remaining / cols));
+      var take = Math.min(remaining, rows * cols);
+      var bandTop = s.cursorYMm;
+      var rowsTop = bandTop + G.GRID.headerBandMm;
+
+      s.bands.push({
+        partId: part.id, bandIndex: bandNo,
+        title: (part.label ? part.label + '. ' : '') + (part.title || t.name) +
+               (bandNo > 0 ? ' (cont.)' : ''),
+        titleBaselineYMm: r2(bandTop + G.TYPE.partTitleMm),
+        titleMaxWidthMm: r2(cw), titleSizeMm: G.TYPE.partTitleMm,
+        topMm: r2(bandTop), rowsTopMm: r2(rowsTop), rows: rows, columns: cols,
+        rowPitchMm: r2(itemH), columnHeaders: []
+      });
+
+      for (var c = 0; c < cols; c++) {
+        var colX = s.contentLeftMm + c * (colW + G.GRID.gutterMm);
+        for (var rr = 0; rr < rows; rr++) {
+          var idx = c * rows + rr;
+          if (idx >= take) break;
+          var top = rowsTop + rr * itemH;
+          var ruled = [];
+          for (var L = 0; L < lines; L++) {
+            ruled.push({
+              x1Mm: r2(colX + (L === 0 ? G.GRID.labelWidthMm + G.GRID.labelGapMm : 0)),
+              x2Mm: r2(colX + colW), yMm: r2(top + (L + 1) * lp - 1.6)
+            });
+          }
+          s.responseAreas.push({
+            itemNo: ctx.nextItemNo + idx, partId: part.id, type: part.type,
+            grading: t.grading, sheetIndex: s.index,
+            label: { text: String(ctx.nextItemNo + idx) + '.',
+              anchorXMm: r2(colX + G.GRID.labelWidthMm),
+              anchorYMm: r2(top + lp - 1.6), sizeMm: G.TYPE.itemNoMm, align: 'end' },
+            boundsMm: { xMm: r2(colX), yMm: r2(top), widthMm: r2(colW),
+              heightMm: r2(lines * lp) },
+            lines: ruled
+          });
+        }
+      }
+
+      s.cursorYMm = rowsTop + rows * itemH + 3.0;
+      ctx.nextItemNo += take;
+      remaining -= take;
+      bandNo++;
+    }
+  }
+
+  function addTimingMarks(s, rowsTop, rows, pitch) {
+    for (var i = 0; i < rows; i++) {
+      s.timingMarks.push({
+        rowIndex: s.timingMarks.length,
+        xMm: G.SHEET.timingRailXMm,
+        cxMm: r2(G.SHEET.timingRailXMm + G.SHEET.timingRailWidthMm / 2),
+        cyMm: r2(rowsTop + pitch * (i + 0.5)),
+        widthMm: G.SHEET.timingRailWidthMm, heightMm: G.SHEET.timingRailHeightMm
+      });
+    }
+  }
+
+  /* ================= sheet flow ===================================== */
+
+  function flowSheets(config, widthMm, paper) {
+    var wide = widthMm > (G.SHEET.widthNarrowMm + G.SHEET.widthWideMm) / 2;
+    var usableH = paper.heightMm - 2 * G.PAGE.marginMm;
+    var sheets = [];
+    var diag = newDiag();
+    var ctx = {
+      sheet: null, nextItemNo: 1, diag: diag,
+      maxContentBottomMm: usableH - G.SHEET.paddingMm - FOOTER_RESERVE_MM,
+      newSheet: function () {
+        var s = newSheet(sheets.length, widthMm, sheets.length === 0);
+        sheets.push(s); this.sheet = s;
+        buildHeader(s, config, wide, diag);
+        return s;
+      }
+    };
+    ctx.newSheet();
+
+    config.parts.forEach(function (part) {
+      var labels = G.resolveLabels(part);
+      if (G.isSupplyType(part.type)) placeSupplyPart(ctx, part);
+      else placeSelectionPart(ctx, part, labels);
+    });
+
+    sheets.forEach(function (s) { finishSheet(s, config, sheets.length); });
+
+    if (sheets.length > 1) {
+      addCorrection(diag, 'split_sheets',
+        'The test needs ' + sheets.length + ' sheets per student — it does not ' +
+        'fit on one. Each sheet is scanned separately.');
+    }
+    return { sheets: sheets, totalItems: ctx.nextItemNo - 1, diag: diag };
+  }
+
+  /* ================= page tiling ==================================== */
+
+  function tilePages(sheets, paper, sheetW, allowCopies) {
+    var usableW = paper.widthMm - 2 * G.PAGE.marginMm;
+    var usableH = paper.heightMm - 2 * G.PAGE.marginMm;
+    var perRow = Math.max(1, Math.floor((usableW + G.PAGE.gutterMm) /
+                                        (sheetW + G.PAGE.gutterMm)));
+
+    // Only a single-sheet design may be repeated N-up; a multi-sheet
+    // design must stay in reading order or a student gets sheet 2 twice.
+    var seq = [];
+    if (sheets.length === 1 && allowCopies) {
+      var h = sheets[0].heightMm;
+      var perCol = Math.max(1, Math.floor((usableH + G.PAGE.gutterMm) /
+                                          (h + G.PAGE.gutterMm)));
+      for (var i = 0; i < perRow * perCol; i++) seq.push(0);
+    } else {
+      sheets.forEach(function (s, i) { seq.push(i); });
+    }
+
+    var pages = [], cur = null, x = 0, y = 0, rowH = 0;
+    function newPage() {
+      cur = { index: pages.length, slots: [] };
+      pages.push(cur);
+      x = G.PAGE.marginMm; y = G.PAGE.marginMm; rowH = 0;
+    }
+    newPage();
+
+    seq.forEach(function (si) {
+      var s = sheets[si];
+      if (x + s.widthMm > G.PAGE.marginMm + usableW + EPS) {
+        x = G.PAGE.marginMm; y += rowH + G.PAGE.gutterMm; rowH = 0;
+      }
+      // Only break to a new page if this one already holds something;
+      // otherwise an over-tall first sheet leaves a blank page behind.
+      if (cur.slots.length && y + s.heightMm > G.PAGE.marginMm + usableH + EPS) {
+        newPage();
+      }
+      cur.slots.push({ sheetIndex: si, xMm: r2(x), yMm: r2(y) });
+      x += s.widthMm + G.PAGE.gutterMm;
+      rowH = Math.max(rowH, s.heightMm);
+    });
+
+    return { pages: pages, sheetsPerRow: perRow };
+  }
+
+  /* ================= width choice ==================================== */
+
+  function scoreWidth(config, widthMm, paper, allowCopies) {
+    var f = flowSheets(config, widthMm, paper);
+    var t = tilePages(f.sheets, paper, widthMm, allowCopies);
+    var copies = (f.sheets.length === 1)
+      ? t.pages[0].slots.length : 1;
+    return {
+      widthMm: widthMm, flow: f, tile: t,
+      sheetsPerStudent: f.sheets.length,
+      copiesPerPage: copies,
+      pagesPerStudent: f.sheets.length === 1
+        ? 1 / Math.max(1, copies)
+        : t.pages.length
+    };
+  }
+
+  /* ================= integrity ======================================= */
+
+  /* Geometric elements only. Text is shrink-to-fit and has no reliable
+   * width without font metrics, so including it here would risk a false
+   * blocker — worse than the miss it would catch. */
+  function checkSheetIntegrity(s, diag) {
+    var boxes = [];
+    function add(x1, y1, x2, y2, what) {
+      boxes.push({ x1: x1, y1: y1, x2: x2, y2: y2, what: what });
+    }
+
+    s.rules.forEach(function (r) {
+      add(r.x1Mm, r.yMm - 0.4, r.x2Mm, r.yMm + 0.4, 'a ruled line');
+    });
+    s.boxes.forEach(function (b) {
+      add(b.xMm, b.yMm, b.xMm + b.wMm, b.yMm + b.hMm, 'a box');
+    });
+    s.items.forEach(function (it) {
+      it.marks.forEach(function (m) {
+        add(m.cxMm - m.widthMm / 2, m.cyMm - m.heightMm / 2,
+            m.cxMm + m.widthMm / 2, m.cyMm + m.heightMm / 2, 'a shading box');
+      });
+      if (it.writeIn) {
+        add(it.writeIn.x1Mm, it.writeIn.yMm - 0.4,
+            it.writeIn.x2Mm, it.writeIn.yMm + 0.4, 'a correction line');
+      }
+    });
+    if (s.studentNumber) {
+      s.studentNumber.columns.forEach(function (c) {
+        c.marks.forEach(function (m) {
+          add(m.cxMm - m.widthMm / 2, m.cyMm - m.heightMm / 2,
+              m.cxMm + m.widthMm / 2, m.cyMm + m.heightMm / 2, 'a student-number box');
+        });
+      });
+    }
+    s.responseAreas.forEach(function (ra) {
+      ra.lines.forEach(function (l) {
+        add(l.x1Mm, l.yMm - 0.4, l.x2Mm, l.yMm + 0.4, 'an answer line');
+      });
+    });
+
+    function overlaps(b, z) {
+      return b.x1 < z.x2 - EPS && b.x2 > z.x1 + EPS &&
+             b.y1 < z.y2 - EPS && b.y2 > z.y1 + EPS;
+    }
+
+    var hits = [];
+    if (s.qr) {
+      var q = { x1: s.qr.xMm - s.qr.quietZoneMm, y1: s.qr.yMm - s.qr.quietZoneMm,
+                x2: s.qr.xMm + s.qr.sizeMm + s.qr.quietZoneMm,
+                y2: s.qr.yMm + s.qr.sizeMm + s.qr.quietZoneMm };
+      boxes.forEach(function (b) { if (overlaps(b, q)) hits.push(b.what + ' over the QR code'); });
+    }
+    s.markers.forEach(function (m) {
+      var h = m.sizeMm / 2 + m.quietZoneMm;
+      var z = { x1: m.cxMm - h, y1: m.cyMm - h, x2: m.cxMm + h, y2: m.cyMm + h };
+      boxes.forEach(function (b) {
+        if (overlaps(b, z)) hits.push(b.what + ' over the ' + m.id + ' corner marker');
+      });
+    });
+
+    if (hits.length) {
+      addBlocker(diag, 'overlap',
+        'Sheet ' + (s.index + 1) + ' has ' + hits.length + ' item(s) printed over ' +
+        'the alignment marks (' + hits[0] + '). The scanner would not read this ' +
+        'sheet. Please report this — it is a fault in the generator, not in your settings.');
+    }
+  }
+
+  /* ================= main ============================================ */
+
+  function buildLayout(config) {
+    var errors = validate(config);
+    if (errors.length) {
+      throw new Error('Cannot build the answer sheet:\n  • ' + errors.join('\n  • '));
+    }
+
+    var paper = G.PAPER[config.paper || 'A4'] || G.PAPER.A4;
+    var allowCopies = config.copiesPerPage !== 1;
+    var choice;
+
+    // Long-form written answers need a usable writing line. A narrow
+    // sheet leaves only ~64 mm, which is not enough to write an essay on.
+    var needsWide = config.parts.some(function (p) {
+      return G.isSupplyType(p.type) && linesFor(p) >= 3;
+    });
+
+    if (config.sheetWidth === 'narrow' || config.sheetWidth === 'wide') {
+      choice = scoreWidth(config,
+        config.sheetWidth === 'narrow' ? G.SHEET.widthNarrowMm : G.SHEET.widthWideMm,
+        paper, allowCopies);
+    } else if (needsWide) {
+      choice = scoreWidth(config, G.SHEET.widthWideMm, paper, allowCopies);
+      addCorrection(choice.flow.diag, 'forced_wide_supply',
+        'Switched to the wide sheet: written answers need a full-width ' +
+        'line to be usable.');
+    } else {
+      var n = scoreWidth(config, G.SHEET.widthNarrowMm, paper, allowCopies);
+      var w = scoreWidth(config, G.SHEET.widthWideMm, paper, allowCopies);
+      // Rank by paper per student, then by how many pieces the student
+      // has to handle — three small cards is worse than two full ones
+      // even at equal paper cost. Narrow breaks a remaining tie: less
+      // toner, and two students share a page.
+      choice = (w.pagesPerStudent < n.pagesPerStudent - EPS) ||
+               (Math.abs(w.pagesPerStudent - n.pagesPerStudent) < EPS &&
+                w.sheetsPerStudent < n.sheetsPerStudent) ? w : n;
+      if (choice === w) {
+        addCorrection(choice.flow.diag, 'auto_wide',
+          'Chose the wide sheet: this test needs less paper that way.');
+      }
+    }
+
+    var sheets = choice.flow.sheets;
+    var layout = {
+      specVersion: G.SPEC_VERSION,
+      generatedAt: new Date().toISOString(),
+      testId: config.testId,
+      sheetVersion: config.sheetVersion || 1,
+      paper: { id: paper.id, label: paper.label,
+               widthMm: paper.widthMm, heightMm: paper.heightMm,
+               marginMm: G.PAGE.marginMm, gutterMm: G.PAGE.gutterMm },
+      sheetWidthMm: choice.widthMm,
+      sheetVariant: choice.widthMm > 140 ? 'wide' : 'narrow',
+      meta: {
+        title: (config.header || {}).title || null,
+        institution: G.BRAND.institution,
+        department: (config.header || {}).department || null,
+        gradeLevel: (config.header || {}).gradeLevel || null,
+        subject: (config.header || {}).subject || null
+      },
+      markTemplate: {
+        widthMm: G.MARK.widthMm, heightMm: G.MARK.heightMm,
+        strokeMm: G.MARK.strokeMm, rowPitchMm: G.MARK.rowPitchMm,
+        choicePitchMm: G.MARK.choicePitchMm, regions: G.markRegions()
+      },
+      markerTemplate: {
+        sizeMm: G.SHEET.markerSizeMm, quietZoneMm: G.SHEET.markerQuietMm,
+        minFillRatio: G.SHEET.marker.minFillRatio,
+        maxAspectSkew: G.SHEET.marker.maxAspectSkew,
+        searchRadiusMm: G.SHEET.marker.searchRadiusMm
+      },
+      decision: G.DECISION,
+      tolerances: G.TOLERANCES,
+      parts: config.parts.map(function (p) {
+        var t = G.getType(p.type);
+        return { id: p.id, label: p.label || null, title: p.title || t.name,
+                 type: p.type, typeName: t.name, group: t.group,
+                 count: p.count, labels: G.resolveLabels(p),
+                 linesPerItem: t.family === 'write' ? linesFor(p) : null };
+      }),
+      totalItems: choice.flow.totalItems,
+      sheets: sheets,
+      pages: choice.tile.pages,
+      stats: {
+        sheetsPerStudent: sheets.length,
+        copiesPerPage: choice.copiesPerPage,
+        sheetHeightMm: sheets[0].heightMm,
+        pageFillPct: r2(100 * sheets.reduce(function (a, s) {
+          return a + s.widthMm * s.heightMm; }, 0) /
+          ((paper.widthMm - 2 * G.PAGE.marginMm) *
+           (paper.heightMm - 2 * G.PAGE.marginMm)))
+      },
+      diagnostics: choice.flow.diag,
+      layoutHash: null
+    };
+
+    // Integrity check: nothing printed may run under the QR or into a
+    // marker quiet zone. Both make a sheet unscannable while still
+    // looking plausible, so they are caught here rather than left to the
+    // eye — the header rules once ran straight under the QR on every
+    // continuation sheet, and the preview looked fine.
+    sheets.forEach(function (s) { checkSheetIntegrity(s, layout.diagnostics); });
+
+    // Last line of defence: if any sheet still exceeds the printable
+    // area, block rather than hand the teacher a sheet that prints clipped.
+    var maxW = paper.widthMm - 2 * G.PAGE.marginMm;
+    var maxH = paper.heightMm - 2 * G.PAGE.marginMm;
+    sheets.forEach(function (s) {
+      if (s.heightMm > maxH + EPS || s.widthMm > maxW + EPS) {
+        addBlocker(layout.diagnostics, 'sheet_exceeds_paper',
+          'The sheet does not fit on ' + paper.label + '. Use a larger paper ' +
+          'size, shorten the directions, or split the test into fewer items.');
+      }
+    });
+
+    layout.layoutHash = G.layoutHash(layout);
+    sheets.forEach(function (s) {
+      s.qr.payload = ['ES2', config.testId, layout.sheetVersion,
+                      s.index, layout.layoutHash].join('|');
+    });
+    return layout;
+  }
+
+  var API = {
+    buildLayout: buildLayout, validate: validate,
+    itemBlockWidthMm: itemBlockWidthMm
+  };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/scan/pipeline.js ===== */
+/* =====================================================================
+ * UCC-Ambassador's Scanner — OMR reading pipeline  (Batch 2a)
+ * ---------------------------------------------------------------------
+ * photo -> corrected geometry -> per-mark fill -> per-item decision
+ *
+ * No OpenCV. The input is not a general scene: it is five solid squares
+ * of known size at known approximate positions on a sheet whose exact
+ * geometry we generated ourselves. That turns "computer vision" into
+ * threshold, label, pick four, solve eight unknowns — a few hundred
+ * lines, no 8 MB download, and it still works offline.
+ *
+ * Coordinates
+ *   sheet-mm : the layout's own space (what src/geometry produces)
+ *   image-px : pixels of the captured frame
+ *   H maps sheet-mm -> image-px, so we PROJECT sample points instead of
+ *   warping the whole image. Cheaper, and no resampling blur.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var G = root.ESGeom;
+
+  /* STATUS (Batch 2a, verified against tools/scan-lab.html)
+   *
+   *   ideal / good phone photo ....... 100% correct, 0 silent errors
+   *   faint pencil (28% darkness) ..... 98% correct, 0 silent errors
+   *   everything else ................. refuses with a reason
+   *
+   * The safety property holds across every simulated condition: the
+   * reader has never returned a wrong letter without flagging it. That
+   * is the property that matters - a flagged item costs a teacher ten
+   * seconds, a silent one costs a student marks.
+   *
+   * KNOWN GAP: it refuses too readily under strong tilt (>20 deg) and
+   * upside-down capture, reporting GEOMETRY_UNVERIFIED because fewer
+   * than five markers match after the initial fit. Those captures are
+   * recoverable - the markers are present and detected - so this is a
+   * matching problem, not a detection one. Next step is to seed the
+   * orientation search from the quad's own edge lengths rather than
+   * trusting the first fit, then re-match. Until then the failure mode
+   * is safe, just inconvenient.
+   */
+
+  var CFG = {
+    workLongEdgePx: 1000,   // detection resolution; sampling uses full res
+    threshRadiusDiv: 32,    // adaptive-threshold window = minDim / this
+    threshOffset: 10,       // how much darker than local mean counts as ink
+    minMarkerAreaFrac: 1 / 40000,
+    maxMarkerAreaFrac: 1 / 120,
+    sampleGrid: 5           // NxN points per mark region
+  };
+
+  /* ================= basic image ops ================================ */
+
+  function toGray(img) {
+    var n = img.width * img.height, g = new Uint8ClampedArray(n), d = img.data;
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      // Rec. 601 luma. Pencil graphite is neutral, so channel weighting
+      // barely matters; this is just the cheapest sane choice.
+      g[i] = (d[p] * 77 + d[p + 1] * 151 + d[p + 2] * 28) >> 8;
+    }
+    return { data: g, w: img.width, h: img.height };
+  }
+
+  function downscale(gray, longEdge) {
+    var w = gray.w, h = gray.h;
+    var scale = Math.min(1, longEdge / Math.max(w, h));
+    if (scale >= 1) return { gray: gray, scale: 1 };
+    var nw = Math.max(1, Math.round(w * scale)), nh = Math.max(1, Math.round(h * scale));
+    var out = new Uint8ClampedArray(nw * nh);
+    // Box-average, not nearest: a 1-px nearest sample can drop a thin
+    // marker edge and skew the centroid.
+    var sx = w / nw, sy = h / nh;
+    for (var y = 0; y < nh; y++) {
+      var y0 = Math.floor(y * sy), y1 = Math.min(h, Math.max(y0 + 1, Math.floor((y + 1) * sy)));
+      for (var x = 0; x < nw; x++) {
+        var x0 = Math.floor(x * sx), x1 = Math.min(w, Math.max(x0 + 1, Math.floor((x + 1) * sx)));
+        var s = 0, c = 0;
+        for (var yy = y0; yy < y1; yy++) {
+          var rowOff = yy * w;
+          for (var xx = x0; xx < x1; xx++) { s += gray.data[rowOff + xx]; c++; }
+        }
+        out[y * nw + x] = s / c;
+      }
+    }
+    return { gray: { data: out, w: nw, h: nh }, scale: nw / w };
+  }
+
+  /** Integral image so the adaptive threshold is O(1) per pixel. */
+  function integral(gray) {
+    var w = gray.w, h = gray.h, I = new Float64Array((w + 1) * (h + 1));
+    for (var y = 0; y < h; y++) {
+      var rowSum = 0;
+      for (var x = 0; x < w; x++) {
+        rowSum += gray.data[y * w + x];
+        I[(y + 1) * (w + 1) + (x + 1)] = I[y * (w + 1) + (x + 1)] + rowSum;
+      }
+    }
+    return I;
+  }
+
+  /** 1 = ink. Local-mean adaptive: survives shadow across the page. */
+  function adaptiveThreshold(gray, radius, offset) {
+    var w = gray.w, h = gray.h, I = integral(gray);
+    var bin = new Uint8Array(w * h), W = w + 1;
+    for (var y = 0; y < h; y++) {
+      var y0 = Math.max(0, y - radius), y1 = Math.min(h - 1, y + radius);
+      for (var x = 0; x < w; x++) {
+        var x0 = Math.max(0, x - radius), x1 = Math.min(w - 1, x + radius);
+        var area = (x1 - x0 + 1) * (y1 - y0 + 1);
+        var sum = I[(y1 + 1) * W + (x1 + 1)] - I[y0 * W + (x1 + 1)]
+                - I[(y1 + 1) * W + x0] + I[y0 * W + x0];
+        if (gray.data[y * w + x] < sum / area - offset) bin[y * w + x] = 1;
+      }
+    }
+    return bin;
+  }
+
+  /* ================= connected components =========================== */
+
+  function connectedComponents(bin, w, h, minArea, maxArea) {
+    var labels = new Int32Array(w * h), out = [], next = 0;
+    var stack = new Int32Array(w * h);
+    for (var i = 0; i < w * h; i++) {
+      if (!bin[i] || labels[i]) continue;
+      next++;
+      var sp = 0; stack[sp++] = i; labels[i] = next;
+      var minX = w, maxX = -1, minY = h, maxY = -1, area = 0, sumX = 0, sumY = 0;
+      while (sp > 0) {
+        var p = stack[--sp], px = p % w, py = (p - px) / w;
+        area++; sumX += px; sumY += py;
+        if (px < minX) minX = px; if (px > maxX) maxX = px;
+        if (py < minY) minY = py; if (py > maxY) maxY = py;
+        // 4-connectivity: enough for solid blocks, and avoids bridging
+        // two markers through a single diagonal noise pixel.
+        if (px > 0     && bin[p - 1] && !labels[p - 1]) { labels[p - 1] = next; stack[sp++] = p - 1; }
+        if (px < w - 1 && bin[p + 1] && !labels[p + 1]) { labels[p + 1] = next; stack[sp++] = p + 1; }
+        if (py > 0     && bin[p - w] && !labels[p - w]) { labels[p - w] = next; stack[sp++] = p - w; }
+        if (py < h - 1 && bin[p + w] && !labels[p + w]) { labels[p + w] = next; stack[sp++] = p + w; }
+      }
+      if (area < minArea || area > maxArea) continue;
+      var bw = maxX - minX + 1, bh = maxY - minY + 1;
+      out.push({
+        cx: sumX / area, cy: sumY / area,
+        x: minX, y: minY, w: bw, h: bh, area: area,
+        fill: area / (bw * bh),
+        aspect: bw / bh
+      });
+    }
+    return out;
+  }
+
+  /** Solid square, roughly square-ish. Rejects QR finder rings (~0.67). */
+  function markerCandidates(comps, minFill, maxAspectSkew) {
+    return comps.filter(function (c) {
+      return c.fill >= minFill && Math.abs(1 - c.aspect) <= maxAspectSkew;
+    });
+  }
+
+  /**
+   * Keep only the dominant size cluster.
+   *
+   * All five markers are the same size and are the largest solid squares
+   * on the sheet. Everything else that survives the solidity test is
+   * either much smaller (fragments of the dashed cut guide, QR modules)
+   * or clearly different (a shaded answer box is ~0.4x a marker's area).
+   *
+   * This matters because the cut guide is printed OUTSIDE the markers, so
+   * a stray fragment of it beats a real corner on enclosed area and the
+   * quad gets built on the wrong points - which fits perfectly, since any
+   * four points do, and puts every mark in the wrong place.
+   */
+  function dominantSizeCluster(cands) {
+    if (cands.length < 5) return cands;
+    var areas = cands.map(function (c) { return c.area; })
+                     .sort(function (a, b) { return b - a; });
+    var top = areas.slice(0, Math.min(10, areas.length));
+    var med = top[Math.floor(top.length / 2)];
+    // A LOWER bound does the real work. Under perspective the same marker
+    // varies several-fold in area across one sheet, so a tight window
+    // drops a genuine corner and the read is refused for no good reason.
+    // What must be excluded is the small stuff outside the markers - cut
+    // guide fragments - and those are an order of magnitude smaller.
+    // Shaded answer boxes may survive, and that is harmless: they sit
+    // inside the marker rectangle so they cannot extend the hull.
+    var kept = cands.filter(function (c) {
+      return c.area >= med * 0.30 && c.area <= med * 4.0;
+    });
+    return kept.length >= 5 ? kept : cands;
+  }
+
+  /* ================= homography ===================================== */
+
+  /** Solve H (3x3, h22=1) mapping src[i] -> dst[i] for 4 correspondences. */
+  function solveHomography(src, dst) {
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    var s = gauss(A, b);
+    if (!s) return null;
+    return [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 1];
+  }
+
+  function gauss(A, b) {
+    var n = b.length;
+    for (var col = 0; col < n; col++) {
+      var piv = col;
+      for (var r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+      if (Math.abs(A[piv][col]) < 1e-12) return null;          // degenerate quad
+      var t = A[col]; A[col] = A[piv]; A[piv] = t;
+      var tb = b[col]; b[col] = b[piv]; b[piv] = tb;
+      for (var r2 = 0; r2 < n; r2++) {
+        if (r2 === col) continue;
+        var f = A[r2][col] / A[col][col];
+        if (!f) continue;
+        for (var c = col; c < n; c++) A[r2][c] -= f * A[col][c];
+        b[r2] -= f * b[col];
+      }
+    }
+    var out = new Array(n);
+    for (var k = 0; k < n; k++) out[k] = b[k] / A[k][k];
+    return out;
+  }
+
+  function applyH(H, x, y) {
+    var d = H[6] * x + H[7] * y + H[8];
+    return [(H[0] * x + H[1] * y + H[2]) / d, (H[3] * x + H[4] * y + H[5]) / d];
+  }
+
+  /** Rescale a homography whose destination was computed at `scale`. */
+  function scaleH(H, s) {
+    return [H[0] / s, H[1] / s, H[2] / s,
+            H[3] / s, H[4] / s, H[5] / s,
+            H[6], H[7], H[8]];
+  }
+
+  /* ================= quad + orientation ============================= */
+
+  /** Andrew's monotone chain. */
+  function convexHull(pts) {
+    if (pts.length < 4) return pts.slice();
+    var p = pts.slice().sort(function (a, b) {
+      return a.cx === b.cx ? a.cy - b.cy : a.cx - b.cx; });
+    function cross(o, a, b) {
+      return (a.cx - o.cx) * (b.cy - o.cy) - (a.cy - o.cy) * (b.cx - o.cx); }
+    var lo = [], i;
+    for (i = 0; i < p.length; i++) {
+      while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop();
+      lo.push(p[i]);
+    }
+    var up = [];
+    for (i = p.length - 1; i >= 0; i--) {
+      while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop();
+      up.push(p[i]);
+    }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
+
+  /**
+   * The four corner markers, in cyclic order.
+   *
+   * Picking axis-aligned extremes (min x+y and friends) looks fine on a
+   * flat, square-on capture and falls apart under rotation plus keystone:
+   * a strongly-splayed bottom-left corner can win "top-left" too, and the
+   * whole homography is then built on the wrong points.
+   *
+   * The corner markers are the outermost ink on the sheet, so instead
+   * take the convex hull of candidates and keep the 4 hull vertices that
+   * enclose the largest area. That is rotation- and perspective-agnostic.
+   * The KEY marker sits between BL and BR on the bottom edge, so it never
+   * wins a corner slot.
+   */
+  function extremeQuad(cands) {
+    if (cands.length < 4) return null;
+    var hull = convexHull(cands);
+    if (hull.length < 4) return null;
+
+    var best = null, n = hull.length;
+    for (var a = 0; a < n - 3; a++)
+      for (var b = a + 1; b < n - 2; b++)
+        for (var c = b + 1; c < n - 1; c++)
+          for (var d = c + 1; d < n; d++) {
+            var q = [hull[a], hull[b], hull[c], hull[d]];
+            var area = Math.abs(polyArea(q));
+            if (!best || area > best.area) best = { area: area, q: q };
+          }
+    if (!best) return null;
+
+    // Hull order is already cyclic; rotate so the first point is the one
+    // closest to the image origin, giving a stable starting corner.
+    var q2 = best.q, s = 0, bd = Infinity;
+    for (var i = 0; i < 4; i++) {
+      var dd = q2[i].cx * q2[i].cx + q2[i].cy * q2[i].cy;
+      if (dd < bd) { bd = dd; s = i; }
+    }
+    var out = [q2[s], q2[(s + 1) % 4], q2[(s + 2) % 4], q2[(s + 3) % 4]];
+    if (polyArea(out) < 0) out = [out[0], out[3], out[2], out[1]];  // force CW
+    return out;
+  }
+
+  function polyArea(q) {
+    var s = 0;
+    for (var i = 0; i < q.length; i++) {
+      var j = (i + 1) % q.length;
+      s += q[i].cx * q[j].cy - q[j].cx * q[i].cy;
+    }
+    return s / 2;
+  }
+
+  /** Least-squares homography over N>=4 correspondences (normal equations). */
+  function solveHomographyLS(src, dst) {
+    var ATA = [], ATb = [], a, b, k;
+    for (a = 0; a < 8; a++) { ATA.push(new Array(8).fill(0)); ATb.push(0); }
+    for (k = 0; k < src.length; k++) {
+      var x = src[k][0], y = src[k][1], u = dst[k][0], v = dst[k][1];
+      var rows = [[x, y, 1, 0, 0, 0, -u * x, -u * y, u],
+                  [0, 0, 0, x, y, 1, -v * x, -v * y, v]];
+      for (var r = 0; r < 2; r++) {
+        for (a = 0; a < 8; a++) {
+          for (b = 0; b < 8; b++) ATA[a][b] += rows[r][a] * rows[r][b];
+          ATb[a] += rows[r][a] * rows[r][8];
+        }
+      }
+    }
+    var s = gauss(ATA, ATb);
+    return s ? [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 1] : null;
+  }
+
+  /**
+   * Four corners alone are ambiguous under rotation AND mirroring, so
+   * try every assignment and keep whichever puts a real detected marker
+   * closest to where the KEY marker is supposed to be. The KEY sits at
+   * 35% along the bottom edge precisely so that a 180-degree rotation
+   * (65% top) and a mirror (65% bottom) both land somewhere else.
+   */
+  function resolveOrientation(quad, cands, sheet, markerSizeMm) {
+    var m = {}, i;
+    sheet.markers.forEach(function (mk) { m[mk.id] = mk; });
+    var corners = [m.TL, m.TR, m.BR, m.BL].map(function (mk) { return [mk.cxMm, mk.cyMm]; });
+
+    var best = null;
+    for (var rot = 0; rot < 4; rot++) {
+      for (var mir = 0; mir < 2; mir++) {
+        var dst = [];
+        for (i = 0; i < 4; i++) dst.push([quad[(i + rot) % 4].cx, quad[(i + rot) % 4].cy]);
+        if (mir) dst = [dst[1], dst[0], dst[3], dst[2]];
+        var H = solveHomography(corners, dst);
+        if (!H) continue;
+
+        // Score on ALL FIVE markers, not just KEY. A single probe can be
+        // beaten by luck once the sheet carries dozens of solid blobs -
+        // a wrong assignment only has to drop KEY near any one of them.
+        // Requiring five independent agreements cannot be won by accident.
+        var p0 = applyH(H, 0, 0), p1 = applyH(H, 10, 0);
+        var ppm = Math.sqrt(Math.pow(p1[0] - p0[0], 2) + Math.pow(p1[1] - p0[1], 2)) / 10;
+        if (!isFinite(ppm) || ppm <= 0) continue;
+        var tol = Math.max(5, 4.0 * ppm);
+        var expect = markerSizeMm * ppm;
+
+        var matched = 0, sum = 0, keyD = Infinity;
+        for (var s = 0; s < sheet.markers.length; s++) {
+          var mk = sheet.markers[s];
+          var p = applyH(H, mk.cxMm, mk.cyMm), bd = Infinity;
+          for (i = 0; i < cands.length; i++) {
+            var c = cands[i], big = Math.max(c.w, c.h);
+            if (big < expect * 0.4 || big > expect * 2.5) continue;
+            var dx = c.cx - p[0], dy = c.cy - p[1];
+            var dd = Math.sqrt(dx * dx + dy * dy);
+            if (dd < bd) bd = dd;
+          }
+          if (mk.id === 'KEY') keyD = bd;
+          if (bd < tol) { matched++; sum += bd * bd; }
+        }
+        var rms = matched ? Math.sqrt(sum / matched) : Infinity;
+        if (!best || matched > best.matched ||
+            (matched === best.matched && rms < best.rms)) {
+          best = { H: H, matched: matched, rms: rms, rot: rot, mirrored: !!mir,
+                   keyDistPx: isFinite(keyD) ? keyD : 9999 };
+        }
+      }
+    }
+    return best;
+  }
+
+  /* ================= sampling ======================================= */
+
+  /** Mean grey over an NxN grid inside a sheet-mm rectangle. */
+  function meanOverRect(gray, H, cx, cy, halfW, halfH, n) {
+    var sum = 0, count = 0;
+    for (var i = 0; i < n; i++) {
+      var fy = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+      for (var j = 0; j < n; j++) {
+        var fx = n === 1 ? 0 : (j / (n - 1)) * 2 - 1;
+        var p = applyH(H, cx + fx * halfW, cy + fy * halfH);
+        var x = Math.round(p[0]), y = Math.round(p[1]);
+        if (x < 0 || y < 0 || x >= gray.w || y >= gray.h) continue;
+        sum += gray.data[y * gray.w + x]; count++;
+      }
+    }
+    return count ? { mean: sum / count, n: count } : { mean: NaN, n: 0 };
+  }
+
+  /**
+   * Local paper white: a high percentile of the ring just outside a mark.
+   *
+   * NOT the mean. The ring sits only ~0.2 mm clear of the printed box
+   * outline, and at typical capture scale a 1 px blur spreads about
+   * 0.26 mm — so part of the ring is always contaminated by the outline.
+   * Averaging that in drags white down, shrinks (white - ink), and makes
+   * a properly shaded box read as half-filled. A percentile keeps the
+   * clean-paper majority and discards the bleed.
+   */
+  function paperWhite(gray, H, m) {
+    var vals = [];
+    var iw = m.whiteRingInnerHalfWMm, ih = m.whiteRingInnerHalfHMm;
+    var ow = m.whiteRingOuterHalfWMm, oh = m.whiteRingOuterHalfHMm;
+    var perSide = 6;
+
+    function at(mx, my) {
+      var p = applyH(H, mx, my);
+      var x = Math.round(p[0]), y = Math.round(p[1]);
+      if (x < 0 || y < 0 || x >= gray.w || y >= gray.h) return;
+      vals.push(gray.data[y * gray.w + x]);
+    }
+
+    // A RECTANGULAR ring, walked along its four sides. An elliptical ring
+    // is wrong here: the mark is a rectangle, so at the diagonals the
+    // ellipse falls back INSIDE the box and samples the outline and the
+    // student's own shading as if it were paper. That made white read
+    // darker than the blank paper it was measuring.
+    for (var k = 0; k <= 2; k++) {
+      var f = k / 2;
+      var hw = iw + (ow - iw) * f, hh = ih + (oh - ih) * f;
+      for (var i = 0; i < perSide; i++) {
+        var u = -1 + 2 * (i + 0.5) / perSide;
+        at(m.cxMm + u * hw, m.cyMm - hh);
+        at(m.cxMm + u * hw, m.cyMm + hh);
+        at(m.cxMm - hw, m.cyMm + u * hh);
+        at(m.cxMm + hw, m.cyMm + u * hh);
+      }
+    }
+
+    if (!vals.length) return NaN;
+    vals.sort(function (a, b) { return a - b; });
+    // Percentile, not mean: blur bleeds the printed outline into the ring.
+    return vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.75))];
+  }
+
+  function readMark(gray, H, m, blackRef, grid) {
+    var ink = meanOverRect(gray, H, m.cxMm, m.cyMm,
+      m.sampleWidthMm / 2, m.sampleHeightMm / 2, grid);
+    var white = paperWhite(gray, H, m);
+    if (!isFinite(white) || !isFinite(ink.mean) || ink.n === 0) {
+      return { choice: m.choice, fill: 0, samples: ink.n, offSheet: true };
+    }
+    var span = white - blackRef;
+    var fill = span > 8 ? (white - ink.mean) / span : 0;
+    return {
+      choice: m.choice,
+      fill: Math.max(0, Math.min(1, fill)),
+      white: white, ink: ink.mean, samples: ink.n, offSheet: false
+    };
+  }
+
+  /* ================= decision ======================================= */
+
+  function decideItem(reads, D, multiSelect) {
+    var sorted = reads.slice().sort(function (a, b) { return b.fill - a.fill; });
+    var f1 = sorted[0] ? sorted[0].fill : 0;
+    var f2 = sorted[1] ? sorted[1].fill : 0;
+
+    if (multiSelect) {
+      var picks = reads.filter(function (r) { return r.fill >= D.markedMin; });
+      return {
+        status: picks.length ? 'MARKED' : 'BLANK',
+        answers: picks.map(function (r) { return r.choice; }),
+        flags: reads.some(function (r) {
+          return r.fill > D.blankMax && r.fill < D.markedMin; }) ? ['AMBIGUOUS'] : [],
+        top: f1, second: f2
+      };
+    }
+
+    // Relative first. The winner has to be darker than the floor AND
+    // clearly darker than the runner-up; an absolute cut-off alone sits
+    // inside the spread of real pencil marks and splits it arbitrarily.
+    var sep = f1 - f2;
+
+    if (f1 >= D.markedMin && sep >= D.markedSeparation) {
+      // A survivng ghost above blankMax means something was rubbed out.
+      return { status: 'MARKED', answers: [sorted[0].choice],
+               flags: f2 > D.blankMax ? ['ERASURE'] : [], top: f1, second: f2 };
+    }
+    if (f1 >= D.markedMin && sep < D.multiMarkDeltaMax) {
+      return { status: 'MULTIPLE_MARKS', answers: [], flags: ['MULTIPLE_MARKS'], top: f1, second: f2 };
+    }
+    if (f1 <= D.blankMax) {
+      return { status: 'BLANK', answers: [], flags: [], top: f1, second: f2 };
+    }
+    // Between the rules: too faint to trust, or two marks nearly tied.
+    return { status: 'AMBIGUOUS', answers: [], flags: ['AMBIGUOUS'], top: f1, second: f2 };
+  }
+
+  /* ================= top level ====================================== */
+
+  /**
+   * Read one sheet out of a captured frame.
+   * @param img       ImageData of the capture
+   * @param layout    resolved layout from ESGeom.buildLayout
+   * @param sheetIdx  which sheet of the layout this capture shows
+   */
+  function readSheet(img, layout, sheetIdx) {
+    var t0 = (root.performance || Date).now();
+    var sheet = layout.sheets[sheetIdx];
+    var full = toGray(img);
+    var ds = downscale(full, CFG.workLongEdgePx);
+    var work = ds.gray;
+
+    var minDim = Math.min(work.w, work.h);
+    var radius = Math.max(6, Math.round(minDim / CFG.threshRadiusDiv));
+    var bin = adaptiveThreshold(work, radius, CFG.threshOffset);
+
+    var px = work.w * work.h;
+    var comps = connectedComponents(bin, work.w, work.h,
+      Math.max(12, px * CFG.minMarkerAreaFrac), px * CFG.maxMarkerAreaFrac);
+
+    var mt = layout.markerTemplate;
+    var cands = dominantSizeCluster(
+      markerCandidates(comps, mt.minFillRatio, mt.maxAspectSkew));
+    if (cands.length < 5) {
+      return fail('MARKERS_NOT_FOUND',
+        'Found ' + cands.length + ' alignment squares; 5 are required. ' +
+        'Move closer, flatten the sheet, and avoid shadow across the corners.');
+    }
+
+    var quad = extremeQuad(cands);
+    if (!quad) return fail('MARKERS_NOT_FOUND', 'Could not identify four distinct corners.');
+
+    var ori = resolveOrientation(quad, cands, sheet, mt.sizeMm);
+    if (!ori) return fail('ORIENTATION_FAILED', 'Could not work out which way up the sheet is.');
+    if (ori.matched < 5) {
+      return fail('ORIENTATION_FAILED',
+        'Only ' + ori.matched + ' of 5 alignment squares line up, so the sheet ' +
+        'position is not certain. Retake with all four corners and the bottom ' +
+        'marker clearly visible, and keep the sheet flat.');
+    }
+
+    // The KEY marker must land where the layout says it does, or we have
+    // matched the wrong four squares (or the wrong sheet entirely).
+    //
+    // Scale comes from the homography itself. Deriving it from the image
+    // width assumed the sheet filled the frame, which is false the moment
+    // there is any margin or tilt — it made the tolerance far too tight.
+    var o0 = applyH(ori.H, 0, 0), o1 = applyH(ori.H, 10, 0);
+    var pxPerMm = Math.sqrt(Math.pow(o1[0] - o0[0], 2) + Math.pow(o1[1] - o0[1], 2)) / 10;
+    var keyTolPx = Math.max(8, mt.searchRadiusMm * pxPerMm);
+
+    // Refine: re-fit over all FIVE markers by least squares. The initial
+    // fit uses four corners exactly, so any centroid error goes straight
+    // into the geometry and is worst in the middle of the sheet, exactly
+    // where most of the marks are. Adding KEY and distributing the error
+    // pulls the mid-sheet registration back in.
+    var refined = ori.H;
+    var pairs = { src: [], dst: [] };
+
+    // Match tightly, and only to something marker-SIZED. The initial fit
+    // is already good to a pixel or so, so a wide search window buys
+    // nothing and risks latching onto a shaded answer box near the edge -
+    // one bad correspondence drags the least-squares fit and shows up as
+    // a large residual, which then reads as "bad photo" and refuses a
+    // capture that was perfectly good.
+    var refineTolPx = Math.max(4, 3.0 * pxPerMm);
+    var expectPx = mt.sizeMm * pxPerMm;
+
+    sheet.markers.forEach(function (mk) {
+      var p = applyH(ori.H, mk.cxMm, mk.cyMm);
+      var best = null;
+      for (var i = 0; i < cands.length; i++) {
+        var c = cands[i];
+        var big = Math.max(c.w, c.h);
+        if (big < expectPx * 0.5 || big > expectPx * 2.0) continue;
+        var dx = c.cx - p[0], dy = c.cy - p[1];
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < refineTolPx && (!best || d < best.d)) best = { d: d, c: c };
+      }
+      if (best) { pairs.src.push([mk.cxMm, mk.cyMm]); pairs.dst.push([best.c.cx, best.c.cy]); }
+    });
+    if (pairs.src.length >= 4) {
+      var Hls = solveHomographyLS(pairs.src, pairs.dst);
+      if (Hls) refined = Hls;
+    }
+
+    /* Prove the fit before trusting it.
+     *
+     * Four corners always fit exactly - the solve has as many equations
+     * as unknowns - so a four-point fit can be badly wrong and still show
+     * zero error. KEY is the redundant fifth constraint that makes the
+     * residual meaningful. Without it there is nothing to check against.
+     *
+     * This is what separates "refuses to grade" from "grades wrongly":
+     * a sub-pitch geometry error samples the neighbouring box and returns
+     * a confident wrong letter, which is the one outcome a grading system
+     * must never produce. Budget comes from the sheet spec, not a guess.  */
+    var residual = null;
+    if (pairs.src.length >= 5) {
+      var sum = 0;
+      for (var i = 0; i < pairs.src.length; i++) {
+        var pp = applyH(refined, pairs.src[i][0], pairs.src[i][1]);
+        var ex = pp[0] - pairs.dst[i][0], ey = pp[1] - pairs.dst[i][1];
+        sum += (ex * ex + ey * ey);
+      }
+      residual = Math.sqrt(sum / pairs.src.length) / pxPerMm;   // RMS in mm
+    }
+
+    var budgetMm = layout.tolerances.maxMarkCentreErrorMm;
+    if (residual === null) {
+      return fail('GEOMETRY_UNVERIFIED',
+        'Only ' + pairs.src.length + ' of 5 alignment squares were matched, so the ' +
+        'sheet position cannot be verified. Retake the photo with all four ' +
+        'corners and the bottom marker clearly visible.');
+    }
+    if (residual > budgetMm) {
+      return fail('GEOMETRY_UNRELIABLE',
+        'Sheet alignment is off by ' + residual.toFixed(2) + ' mm (limit ' +
+        budgetMm + ' mm), which is enough to read the wrong box. Retake the ' +
+        'photo flatter and more square to the sheet.');
+    }
+
+    var H = scaleH(refined, ds.scale);   // back to full-resolution pixels
+
+    /* Enough pixels to actually read a mark?
+     *
+     * Geometry can be perfect and the read still wrong: at ~3 px/mm the
+     * sample window is about 4x7 px, and blur plus sensor noise swamp it.
+     * That produced confident wrong letters on an otherwise valid photo -
+     * the worst possible outcome - so resolution is now a hard gate
+     * rather than an assumption. The limit is the one in the sheet spec. */
+    var c0 = applyH(H, 0, 0), c1 = applyH(H, sheet.widthMm, 0),
+        c2 = applyH(H, 0, sheet.heightMm);
+    var edgeW = Math.sqrt(Math.pow(c1[0] - c0[0], 2) + Math.pow(c1[1] - c0[1], 2));
+    var edgeH = Math.sqrt(Math.pow(c2[0] - c0[0], 2) + Math.pow(c2[1] - c0[1], 2));
+    var fullPxPerMm = Math.min(edgeW / sheet.widthMm, edgeH / sheet.heightMm);
+    if (fullPxPerMm < layout.tolerances.minPxPerMm) {
+      var win = (layout.markTemplate.regions.sampleWidthMm * fullPxPerMm).toFixed(1);
+      return fail('TOO_LOW_RESOLUTION',
+        'Only ' + fullPxPerMm.toFixed(1) + ' pixels per mm, so each box is read from a ' +
+        win + ' px strip (needs ' + layout.tolerances.minPxPerMm + ' px/mm). ' +
+        'Move closer so the sheet fills the frame, or raise the camera resolution.');
+    }
+
+    // Black point: the corner markers are the darkest guaranteed ink.
+    var blackRef = 0, nRef = 0;
+    ['TL', 'TR', 'BR', 'BL'].forEach(function (id) {
+      var mk = sheet.markers.filter(function (x) { return x.id === id; })[0];
+      var r = meanOverRect(full, H, mk.cxMm, mk.cyMm, mk.sizeMm * 0.28, mk.sizeMm * 0.28, 3);
+      if (isFinite(r.mean)) { blackRef += r.mean; nRef++; }
+    });
+    blackRef = nRef ? blackRef / nRef : 0;
+
+    var D = layout.decision, grid = CFG.sampleGrid;
+
+    var items = sheet.items.map(function (it) {
+      var reads = it.marks.map(function (m) { return readMark(full, H, m, blackRef, grid); });
+      var d = decideItem(reads, D, it.multiSelect);
+      return {
+        itemNo: it.itemNo, partId: it.partId, type: it.type,
+        // Carried so a caller holding several reads of one paper can
+        // re-run the decision itself over the combined evidence.
+        multiSelect: !!it.multiSelect,
+        status: d.status, answers: d.answers, flags: d.flags,
+        topFill: +d.top.toFixed(3), secondFill: +d.second.toFixed(3),
+        fills: reads.map(function (r) { return { choice: r.choice, fill: +r.fill.toFixed(3) }; })
+      };
+    });
+
+    var studentNumber = null;
+    if (sheet.studentNumber) {
+      var digits = sheet.studentNumber.columns.map(function (col) {
+        var reads = col.marks.map(function (m) { return readMark(full, H, m, blackRef, grid); });
+        var d = decideItem(reads, D, false);
+        return d.status === 'MARKED' ? d.answers[0] : null;
+      });
+      studentNumber = {
+        digits: digits,
+        value: digits.every(function (x) { return x !== null; }) ? digits.join('') : null
+      };
+    }
+
+    return {
+      ok: true,
+      sheetIndex: sheetIdx,
+      homography: H,
+      blackRef: blackRef,
+      keyDistPx: +ori.keyDistPx.toFixed(1),
+      residualMm: +residual.toFixed(3),
+      mirrored: ori.mirrored,
+      markersFound: cands.length,
+      items: items,
+      studentNumber: studentNumber,
+      flagged: items.filter(function (i) { return i.flags.length; }).length,
+      ms: Math.round((root.performance || Date).now() - t0)
+    };
+
+    function fail(code, message) {
+      return { ok: false, code: code, message: message,
+               markersFound: cands ? cands.length : 0,
+               ms: Math.round((root.performance || Date).now() - t0) };
+    }
+  }
+
+  root.ESScan = {
+    CFG: CFG,
+    toGray: toGray, downscale: downscale,
+    adaptiveThreshold: adaptiveThreshold,
+    connectedComponents: connectedComponents,
+    markerCandidates: markerCandidates, dominantSizeCluster: dominantSizeCluster,
+    extremeQuad: extremeQuad, convexHull: convexHull,
+    solveHomography: solveHomography, solveHomographyLS: solveHomographyLS,
+    applyH: applyH, scaleH: scaleH,
+    resolveOrientation: resolveOrientation,
+    readMark: readMark, decideItem: decideItem,
+    readSheet: readSheet
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.ESScan;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function(){
+'use strict';
+var G=window.ESGeom, S=window.ESScan, TF=window.ESTestFile, $=function(i){return document.getElementById(i)};
+
+var test=null, key={}, papers=[], keyMode=false;
+var stream=null, scanning=false, busy=false, cooldownUntil=0, timer=null;
+
+/* Burst capture.
+ *
+ * A single video frame is not evidence: motion blur, a glare band across
+ * two rows, or the shadow of the teacher's own hand can push one mark
+ * over the decision line while the sheet is still found and the geometry
+ * still verifies. The read "succeeds" and quietly records a different
+ * answer than the frame before it - which is how one paper produced two
+ * different scores.
+ *
+ * The answer is to look more than once. But WHEN matters more than how
+ * often. Frames a fifth of a second apart show a paper the hand has
+ * moved, so they disagree for real reasons, and waiting for agreement
+ * then costs a second and still ends in doubt.
+ *
+ * So: three shots a few tens of milliseconds apart. Too fast for the
+ * paper to move, so anything that differs between them is noise - and
+ * noise is exactly what a majority cancels. Grabbing a frame is only a
+ * drawImage, so the burst itself costs under a tenth of a second; the
+ * reading happens afterwards, off the capture path. One burst decides.
+ *
+ * Two of the three must agree before an item is recorded. Anything they
+ * cannot agree on is flagged rather than guessed - the same bargain the
+ * reader makes everywhere else: a flagged item costs ten seconds, a
+ * wrong one costs a student marks. */
+var BURST=3,              // shots per look
+    BURST_GAP_MS=35,      // between shots: below hand-movement, above frame noise
+    AGREE_MIN=2;          // shots that must agree before an item is recorded
+var shots=[];             // reused, so a burst allocates nothing
+for(var si=0;si<BURST;si++) shots.push(document.createElement('canvas'));
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ================= answer sheet -> geometry ================= */
+
+function loadSheet(file){
+  file.arrayBuffer().then(function(buf){
+    var doc=TF.readFromBuffer(buf);
+    if(!doc||!doc.config){
+      var kind = TF.looksLikePdf(buf)?'PDF':TF.looksLikePng(buf)?'PNG':'file';
+      return sheetError('This '+kind+' does not carry its sheet settings. Use the '+
+        'PNG or PDF downloaded from the sheet generator — a photo, a screenshot or '+
+        'a re-saved copy loses them.');
+    }
+    var layout;
+    try{ layout=G.buildLayout(doc.config); }
+    catch(e){ return sheetError('The sheet settings could not be rebuilt: '+e.message); }
+    if(doc.layoutHash && doc.layoutHash!==layout.layoutHash){
+      return sheetError('This sheet was made by a different version of the generator. '+
+        'Re-download the answer sheet and reprint from the same version.');
+    }
+    test={doc:doc,layout:layout}; key={}; papers=[];
+    $('sheetInfo').innerHTML='<div class="banner ok"><span class="ic">✓</span><div><b>'+
+      esc(doc.title)+'</b>'+layout.totalItems+' items · '+esc(doc.testId)+'</div></div>';
+    buildKeyGrid(); renderAll(); enable(); setMsg('Ready — hold a paper in the frame.');
+  });
+}
+function sheetError(msg){
+  test=null; enable();
+  $('sheetInfo').innerHTML='<div class="banner bad"><span class="ic">✕</span><div>'+
+    '<b>Cannot use this sheet</b>'+esc(msg)+'</div></div>';
+}
+(function(){
+  var d=$('dropSheet'), f=$('fileSheet');
+  d.onclick=function(){f.click()};
+  f.onchange=function(){ if(f.files[0]) loadSheet(f.files[0]); f.value=''; };
+  ['dragenter','dragover'].forEach(function(e){d.addEventListener(e,function(ev){
+    ev.preventDefault();d.classList.add('hot')})});
+  ['dragleave','drop'].forEach(function(e){d.addEventListener(e,function(ev){
+    ev.preventDefault();d.classList.remove('hot')})});
+  d.addEventListener('drop',function(ev){ if(ev.dataTransfer.files[0]) loadSheet(ev.dataTransfer.files[0]); });
+})();
+
+/* ================= camera: always on, auto-detect ================= */
+
+/* The live overlay only exists while the camera stage is mounted. When
+ * the camera is unavailable the stage is replaced by an explanation, and
+ * the still-photo path still grades - so every overlay touch is guarded.
+ * Without this, the one route a teacher without a camera depends on
+ * throws on its first successful read. */
+function setMsg(t){ var el=$('liveMsg'); if(el) el.textContent=t; }
+
+function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return camOff('unsupported');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+    width:{ideal:1920},height:{ideal:1080}}})
+    .then(function(s){
+      stream=s; $('video').srcObject=s;
+      scanning=true; $('btnPause').textContent='Pause scanning';
+      setMsg(test?'Ready — hold a paper in the frame.':'Load an answer sheet first.');
+      loop();
+    })
+    .catch(function(e){ camOff(e&&e.name||'blocked'); });
+}
+
+/* Why the camera did not start, and what this particular teacher can
+ * actually do about it. The three causes need three different answers,
+ * and the wrong one sends people chasing a setting that is not there. */
+function framed(){ try{ return window.self!==window.top; }catch(e){ return true; } }
+
+/* ===== begin camera diagnosis ===== */
+/* Four different reasons the camera will not start, needing four
+ * different answers. Naming the wrong one sends a teacher hunting for
+ * a setting that does not exist on their machine. */
+function camOffReason(host,inFrame,secure){
+  // Apps Script always runs the page in its own sandboxed frame on
+  // googleusercontent.com, and that frame is never granted the camera -
+  // not even when the web app is opened in its own tab. No setting on
+  // the teacher's side changes it.
+  if(/(^|\.)googleusercontent\.com$/.test(host)) return 'APPSSCRIPT';
+  if(inFrame) return 'FRAMED';
+  if(!secure)  return 'INSECURE';
+  return 'PERMISSION';
+}
+/* ===== end camera diagnosis ===== */
+
+function camOff(why){
+  var reason=camOffReason(location.hostname,framed(),window.isSecureContext), msg;
+
+  if(reason==='APPSSCRIPT'){
+    msg='This copy is running as a Google Apps Script web app. Apps Script serves '+
+        'every page inside its own sandboxed frame, and that frame is never given '+
+        'camera permission — so live scanning cannot be switched on here, in a tab '+
+        'or embedded.<br><br>'+
+        'Grading still works fully with <b>Use saved photos</b>. For live scanning, '+
+        'put this file on a plain https:// address (GitHub Pages is free) and open '+
+        'it there.';
+  } else if(reason==='FRAMED'){
+    msg='This page is embedded inside another site, and an embedded page is not '+
+        'given permission to use the camera.<br><br>'+
+        '<a href="'+esc(location.href)+'" target="_blank" rel="noopener" '+
+        'style="display:inline-block;background:#14713C;color:#fff;text-decoration:none;'+
+        'font-weight:700;padding:10px 18px;border-radius:8px">Open in a new tab</a>'+
+        '<br><br>The camera works there.';
+  } else if(reason==='INSECURE'){
+    msg='Browsers only switch the camera on for pages served from a secure address. '+
+        'This page was opened straight from a folder.<br><br>'+
+        'Run <code>tools\\serve.ps1</code> and open '+
+        '<code>http://localhost:8080/UCC-Ambassadors-Reader.html</code> — the camera '+
+        'then works and scans continuously.';
+  } else {
+    msg='Allow camera access for this page, then reload.';
+  }
+
+  $('stage').innerHTML='<div class="camoff"><b>Camera not available'+
+    (why?' ('+esc(why)+')':'')+'</b>'+msg+
+    '<br><br>You can still grade now: use <b>Use saved photos</b> below. On a phone '+
+    'that opens the camera directly.</div>';
+}
+
+$('btnPause').onclick=function(){
+  if(!stream) return;
+  scanning=!scanning;
+  this.textContent=scanning?'Pause scanning':'Resume scanning';
+  setMsg(scanning?'Ready — hold a paper in the frame.':'Paused.');
+  if(scanning) loop();
+};
+
+/* The scanning loop.
+ *
+ * No shutter button: take a burst, read it, record it. A teacher works
+ * through a stack of papers without touching the screen, which is the
+ * whole point - the hands are busy holding paper.
+ *
+ * After a hit there is a short cooldown so the same paper, still in
+ * frame, is not read a second time. */
+function loop(){
+  clearTimeout(timer);
+  if(!scanning||!stream) return;
+  timer=setTimeout(function(){ tick(); loop(); }, 120);
+}
+
+function tick(){
+  if(busy||!test||Date.now()<cooldownUntil) return;
+  var v=$('video');
+  if(!v.videoWidth) return;
+  busy=true;
+  grabBurst(v,function(n){ analyse(n); busy=false; });
+}
+
+/* Three shots, back to back. Nothing is decoded here - just a drawImage
+ * each - so the whole burst is over in about a tenth of a second and the
+ * three pictures show the same paper in the same place. */
+function grabBurst(v,done){
+  var maxW=1400, sc=Math.min(1,maxW/Math.max(v.videoWidth,v.videoHeight));
+  var w=Math.round(v.videoWidth*sc), h=Math.round(v.videoHeight*sc);
+  var i=0;
+  (function next(){
+    var c=shots[i];
+    if(c.width!==w||c.height!==h){ c.width=w; c.height=h; }
+    c.getContext('2d').drawImage(v,0,0,w,h);
+    if(++i<BURST) setTimeout(next,BURST_GAP_MS); else done(i);
+  })();
+}
+
+/* Read the burst and combine it. The reads are yielded between so the
+ * video keeps painting instead of freezing while a paper is graded. */
+function analyse(n){
+  var reads=[], lastCode=null, i=0;
+  (function next(){
+    if(i>=n){ finishBurst(reads,lastCode); return; }
+    var c=shots[i++];
+    try{
+      var r=S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),
+                        test.layout,0);
+      if(r.ok) reads.push({res:r,canvas:c}); else lastCode=r.code;
+    }catch(e){ /* a bad frame is just one lost vote */ }
+    setTimeout(next,0);
+  })();
+}
+
+function finishBurst(reads,lastCode){
+  var st=$('stage');
+  /* One good frame out of three is not a confirmation. Rather than
+   * guess, drop the burst - the next one is only a moment away. */
+  if(reads.length<AGREE_MIN){
+    if(st) st.classList.remove('hot');
+    setMsg(hintFor(lastCode));
+    return;
+  }
+  var m=mergeReads(reads);
+  accept(m.res,m.canvas,reads.length,m.unstable);
+}
+
+function hintFor(code){
+  return ({
+    MARKERS_NOT_FOUND:'Looking for a sheet — show all four corner squares.',
+    ORIENTATION_FAILED:'Almost — make sure the whole sheet is visible.',
+    GEOMETRY_UNVERIFIED:'Almost — flatten the paper.',
+    GEOMETRY_UNRELIABLE:'Hold the camera square to the sheet.',
+    TOO_LOW_RESOLUTION:'Move closer — the sheet is too small in the frame.'
+  })[code]||'Looking for a sheet…';
+}
+
+/* ===== begin burst merge ===== */
+
+/* What an item "said". Two shots agree only if both the verdict and the
+ * letters match, so MARKED-A and MARKED-AB are a disagreement, as they
+ * should be. */
+function tokenOf(it){ return it.status+'|'+it.answers.join(','); }
+
+/* Combine one burst into a single result.
+ *
+ * Not by counting verdicts. A verdict is already thrown away information:
+ * once a shot has said "BLANK" you can no longer tell whether it measured
+ * a confident 0.02 or a hair's-breadth 0.11, and majority voting on three
+ * of those still lets one borderline mark decide the item - which is why
+ * the same paper could still come back different.
+ *
+ * So combine the EVIDENCE instead: average the ink measured for each
+ * choice across the burst, then make the decision once, on the average.
+ * Random noise of +-0.03 on one shot falls to about +-0.017 over three,
+ * and that is what pulls a marginal mark clear of the decision line and
+ * keeps it on the same side the next time the paper is scanned.
+ *
+ * Averaging is only honest while the shots agree. Where they do not, the
+ * averaged verdict is accepted only if it lands clear of the line by a
+ * comfortable margin; otherwise the item is flagged rather than guessed. */
+function mergeReads(reads){
+  var best=reads[0];
+  reads.forEach(function(v){
+    if(v.res.residualMm<best.res.residualMm) best=v; });
+
+  var D=test.layout.decision, unstable=0;
+
+  var items=best.res.items.map(function(bit,i){
+    var acc={}, n=0;
+    reads.forEach(function(v){
+      var x=v.res.items[i]; if(!x||!x.fills) return;
+      n++;
+      x.fills.forEach(function(f){
+        var a=acc[f.choice]||(acc[f.choice]={sum:0,k:0});
+        a.sum+=f.fill; a.k++;
+      });
+    });
+    if(!n) return bit;
+
+    var avg=bit.fills.map(function(f){
+      var a=acc[f.choice];
+      return {choice:f.choice, fill:(a&&a.k)? a.sum/a.k : f.fill};
+    });
+    var d=S.decideItem(avg,D,bit.multiSelect);
+
+    // Did the individual shots actually see the same thing?
+    var agreed=true, t0=null;
+    reads.forEach(function(v){
+      var x=v.res.items[i]; if(!x) return;
+      var t=tokenOf(x);
+      if(t0===null) t0=t; else if(t!==t0) agreed=false;
+    });
+
+    var out={
+      itemNo:bit.itemNo, partId:bit.partId, type:bit.type,
+      multiSelect:bit.multiSelect,
+      status:d.status, answers:d.answers.slice(), flags:(d.flags||[]).slice(),
+      topFill:+d.top.toFixed(3), secondFill:+d.second.toFixed(3),
+      fills:avg.map(function(f){ return {choice:f.choice,fill:+f.fill.toFixed(3)}; }),
+      shots:n
+    };
+
+    /* Clear of the line by half again as much as the rule demanded. A
+     * decision that marginal is exactly the one that flips between
+     * scans, so when the shots disagreed it is not worth trusting. */
+    var clear = (d.status==='MARKED' && (d.top-d.second)>=D.markedSeparation*1.5
+                                     && d.top>=D.markedMin*1.25)
+             || (d.status==='BLANK'  && d.top<=D.blankMax*0.7);
+
+    if(!agreed && !clear){
+      unstable++;
+      out.status='AMBIGUOUS'; out.answers=[];
+      if(out.flags.indexOf('UNSTABLE')<0) out.flags.push('UNSTABLE');
+    }
+    return out;
+  });
+
+  // The student number gets the same treatment - a digit misread once is
+  // a paper filed under the wrong student.
+  var sn=null;
+  if(best.res.studentNumber){
+    var vt={}, sTop=null, sN=0;
+    reads.forEach(function(v){
+      var val=(v.res.studentNumber&&v.res.studentNumber.value)||'';
+      var k=(vt[val]=(vt[val]||0)+1);
+      if(k>sN){ sN=k; sTop=val; }
+    });
+    var okSn=(sN>=AGREE_MIN&&sTop);
+    sn={digits:best.res.studentNumber.digits, value:okSn?sTop:null};
+  }
+
+  var r={}; for(var k in best.res) r[k]=best.res[k];
+  r.items=items; r.studentNumber=sn;
+  r.flagged=items.filter(function(it){ return it.flags.length; }).length;
+  return {res:r,canvas:best.canvas,unstable:unstable};
+}
+
+/* ===== end burst merge ===== */
+
+/* ================= accepting a read ================= */
+
+/* The marked-up photo.
+ *
+ * The shot canvases are reused by the next burst, so keep our own copy -
+ * the overlay has to be redrawable whenever the key changes or an item
+ * is corrected in Review, not only at the moment of capture. */
+var rawCap=document.createElement('canvas');
+var lastCapture=null;      // {res, paperId}
+
+var CAP_OK='#12A150', CAP_BAD='#D92D20', CAP_WARN='#E8A700', CAP_PLAIN='#1F6FD0';
+
+/* Outline one shading box on the photo. The box is mapped through the
+ * same homography the reader used, so it lands on the paper even when
+ * the photo is tilted or keystoned - all four corners are transformed
+ * rather than a rectangle being drawn flat. */
+function outlineMark(ctx,H,m,colour,dashed,lw){
+  var hw=m.widthMm/2, hh=m.heightMm/2;
+  var pts=[[m.cxMm-hw,m.cyMm-hh],[m.cxMm+hw,m.cyMm-hh],
+           [m.cxMm+hw,m.cyMm+hh],[m.cxMm-hw,m.cyMm+hh]]
+          .map(function(p){ return S.applyH(H,p[0],p[1]); });
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<4;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();
+  ctx.strokeStyle=colour; ctx.lineWidth=lw;
+  ctx.setLineDash(dashed?[lw*2.2,lw*1.6]:[]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function fillOf(it,ch){
+  for(var i=0;i<it.fills.length;i++) if(it.fills[i].choice===ch) return it.fills[i].fill;
+  return 0;
+}
+
+function paintCapture(){
+  var cap=$('lastCap'), leg=$('capLegend');
+  if(!lastCapture||!rawCap.width){ if(leg) leg.hidden=true; return; }
+  cap.width=rawCap.width; cap.height=rawCap.height;
+  var ctx=cap.getContext('2d');
+  ctx.drawImage(rawCap,0,0);
+
+  var res=lastCapture.res, H=res.homography;
+  var sheet=test&&test.layout.sheets[res.sheetIndex||0];
+  if(!H||!sheet){ if(leg) leg.hidden=true; return; }
+  var p=lastCapture.paperId? byId(lastCapture.paperId) : null;
+
+  // Scale the pen to the photo: a stroke sized for a 2500 px capture is
+  // invisible on a 900 px one.
+  var lw=Math.max(2,Math.round(Math.min(cap.width,cap.height)/260));
+  var keyed=Object.keys(key).length>0;
+  var D=test.layout.decision;
+
+  sheet.items.forEach(function(li){
+    var it=res.items.filter(function(x){return x.itemNo===li.itemNo})[0];
+    if(!it) return;
+    var got = p? answerOf(p,li.itemNo)
+              : (it.status==='MARKED'? it.answers : []);
+    var k=keyLetters(li.itemNo);
+    var unclear = it.status==='MULTIPLE_MARKS' || it.flags.length;
+
+    /* Which colour this item earns. Flags win over right/wrong: an item
+     * the reader is unsure about must not be shown as a confident
+     * green tick just because its best guess happened to match. */
+    var colour = unclear ? CAP_WARN
+               : !keyed||!k.length ? CAP_PLAIN
+               : isCorrect(li.itemNo,got) ? CAP_OK : CAP_BAD;
+
+    li.marks.forEach(function(m){
+      /* An item the reader could not settle reports no answer at all -
+       * two boxes shaded resolves to nothing. Ringing "the answer"
+       * would therefore draw nothing on the one case the teacher most
+       * needs to see, so fall back to every box that looks shaded. */
+      var show = got.indexOf(m.choice)>=0
+              || (unclear && fillOf(it,m.choice)>D.blankMax);
+      if(show) outlineMark(ctx,H,m,colour,false,lw);
+      // On a wrong or unclear item, show where the mark should have been.
+      else if(k.indexOf(m.choice)>=0 && colour!==CAP_OK && colour!==CAP_PLAIN)
+        outlineMark(ctx,H,m,CAP_OK,true,lw);
+    });
+  });
+
+  if(leg) leg.hidden=false;
+}
+
+function accept(res,canvas,frames,unstable){
+  rawCap.width=canvas.width; rawCap.height=canvas.height;
+  rawCap.getContext('2d').drawImage(canvas,0,0);
+  lastCapture={res:res,paperId:null};
+  try{ paintCapture(); }catch(e){}
+  $('capNote').textContent='Read in '+res.ms+' ms · alignment '+res.residualMm+' mm'+
+    (frames>1? ' · combined from '+frames+' shots':' · single photo')+
+    (unstable? ' · '+unstable+' item(s) unclear':'');
+
+  if(keyMode){
+    key={};
+    // Scanning a key sheet sets the letters. Match mode and points keep
+    // whatever the teacher had already chosen for that item.
+    res.items.forEach(function(it){
+      if(it.status!=='MARKED') return;
+      var prev=key[it.itemNo];
+      key[it.itemNo]={a:it.answers.slice().sort(),
+                      mode:prev?prev.mode:'AND', pts:prev?prev.pts:1};
+    });
+    keyMode=false; paintKey(); renderAll();
+    flash('KEY','answer key set'); cooldownUntil=Date.now()+2000;
+    setMsg('Answer key set from that sheet. Check it, then scan papers.');
+    return;
+  }
+
+  var sn=(res.studentNumber&&res.studentNumber.value)||'';
+
+  /* Recognising "this is the same paper again".
+   *
+   * The student number is the reliable key when it is filled in. It often
+   * is not, and in a continuous loop a paper resting in frame would then
+   * be counted three or four times over. So fall back to the answers
+   * themselves: an identical answer pattern seen moments ago is the same
+   * sheet, not a second student who happened to answer identically. The
+   * time window keeps two genuinely identical papers scanned minutes
+   * apart as separate entries. */
+  var sig=res.items.map(function(it){
+    return it.status==='MARKED'? it.answers.join('') : '.'; }).join('|');
+  var now=Date.now();
+  var existing = sn
+    ? papers.filter(function(p){return p.studentNumber===sn})[0]
+    : papers.filter(function(p){
+        return p.sig===sig && (now-p.at)<10000; })[0];
+  var p=existing||{id:'p'+(papers.length+1),studentNumber:sn,name:'',overrides:{}};
+
+  /* Re-reading a paper already on the roster must not be able to make its
+   * record worse. Keep whichever read left fewer items in doubt, so a
+   * second look can only ever resolve items, never unsettle them. */
+  var better=!existing||!p.res||res.flagged<p.res.flagged;
+  if(better){ p.res=res; p.sig=sig; }
+  p.at=now; if(sn) p.studentNumber=sn;
+  if(!existing) papers.push(p);
+
+  // Now the photo can be marked up against what was actually recorded.
+  lastCapture.paperId=p.id; try{ paintCapture(); }catch(e){}
+
+  var sc=scoreOf(p);
+  flash(sc? sc.points+'/'+sc.maxPoints : '✓',
+        existing? 'updated'+(sn?' · '+sn:'') : (sn||('paper '+papers.length)));
+  cooldownUntil=Date.now()+1600;
+  setMsg(p.res.flagged? p.res.flagged+' item(s) need a look — next paper.' : 'Recorded. Next paper.');
+  renderAll(); enable(); beep();
+}
+
+function flash(big,small){
+  var stage=$('stage'), f=$('flash'), b=$('bigscore');
+  if(!f||!b) return;                       // camera stage not mounted
+  if(stage) stage.classList.add('hot');
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  b.innerHTML=esc(big)+'<small>'+esc(small)+'</small>';
+  b.classList.add('show');
+  setTimeout(function(){ b.classList.remove('show');
+    if(stage) stage.classList.remove('hot'); },1500);
+}
+
+var actx=null;
+function beep(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.frequency.value=880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.12,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.16);
+    o.start(); o.stop(actx.currentTime+.17);
+  }catch(e){}
+}
+
+/* ---- still photos (works without a camera permission / on file://) ---- */
+$('btnPick').onclick=function(){ $('filePick').click(); };
+$('filePick').onchange=function(){
+  var files=Array.prototype.slice.call(this.files); this.value='';
+  var i=0;
+  (function next(){
+    if(i>=files.length) return;
+    var url=URL.createObjectURL(files[i++]), img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var maxW=1600, sc=Math.min(1,maxW/Math.max(img.width,img.height));
+      var c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      if(test){
+        var res=S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),test.layout,0);
+        // One photo cannot vote with itself; it is accepted on its own
+        // merits, exactly as before.
+        if(res.ok){ cooldownUntil=0; accept(res,c,1,0); }
+        else { setMsg(hintFor(res.code));
+          $('capNote').textContent='Could not read that photo: '+(res.message||res.code); }
+      }
+      next();
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); next(); };
+    img.src=url;
+  })();
+};
+
+/* ================= answer key ================= */
+
+function scorableItems(){
+  return test? test.layout.sheets.reduce(function(a,s){return a.concat(s.items)},[]) : [];
+}
+/* A key entry is { a: letters, mode: 'AND'|'OR', pts: points }.
+ *
+ *   AND - every letter listed must be shaded, and nothing else. Use it
+ *         when the item genuinely has several parts to the answer.
+ *   OR  - any ONE of the letters listed is accepted. Use it when more
+ *         than one option is defensible, or a printing slip made two
+ *         options equally right.
+ *
+ * With a single letter the two are the same thing, so the selector is
+ * disabled until a second letter is picked. */
+var PTS=[0.5,1,2,3,4,5,6,7,8,9,10];
+
+/* ===== begin key model ===== */
+function keyOf(no){ return key[no]||null; }
+function keyLetters(no){ var k=key[no]; return k? k.a : []; }
+function keyPts(no){ var k=key[no]; return k? k.pts : 1; }
+/* ===== end key model ===== */
+
+function buildKeyGrid(){
+  var host=$('keygrid'); host.innerHTML='';
+  var head=document.createElement('div');
+  head.className='keyhead';
+  head.innerHTML='<span class="no">#</span><span class="sp">correct answer</span>'+
+                 '<span style="width:56px">match</span><span style="width:50px">points</span>';
+  host.appendChild(head);
+
+  scorableItems().forEach(function(it){
+    var row=document.createElement('div');
+    row.className='keyrow'; row.dataset.no=it.itemNo;
+    row.innerHTML='<span class="no">'+it.itemNo+'</span>'+
+      it.marks.map(function(m){
+        return '<button class="opt" data-no="'+it.itemNo+'" data-ch="'+m.choice+'">'+m.choice+'</button>';
+      }).join('')+
+      '<span class="gap"></span>'+
+      '<select class="ksel mode" data-mode="'+it.itemNo+'" title="How the shaded boxes must match">'+
+        '<option value="AND">all</option><option value="OR">any</option></select>'+
+      '<select class="ksel pts" data-pts="'+it.itemNo+'" title="Points for this item">'+
+        PTS.map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('')+'</select>';
+    host.appendChild(row);
+  });
+
+  host.querySelectorAll('.opt').forEach(function(b){
+    b.onclick=function(){
+      var no=+b.dataset.no, ch=b.dataset.ch, cur=keyLetters(no);
+      var it=scorableItems().filter(function(x){return x.itemNo===no})[0];
+      /* Every item can now carry several letters - that is what AND/OR
+       * is for - so a tap toggles rather than replaces, whatever the
+       * item type says about multi-select. */
+      var next = cur.indexOf(ch)>=0
+        ? cur.filter(function(c){return c!==ch})
+        : cur.concat([ch]).sort();
+      if(!next.length){ delete key[no]; }
+      else {
+        var k=key[no]||{a:[],mode:'AND',pts:1};
+        k.a=next; key[no]=k;
+      }
+      paintKey(); renderAll();
+    };
+  });
+  host.querySelectorAll('[data-mode]').forEach(function(s){
+    s.onchange=function(){ var no=+s.dataset.mode;
+      if(key[no]){ key[no].mode=s.value; paintKey(); renderAll(); } };
+  });
+  host.querySelectorAll('[data-pts]').forEach(function(s){
+    s.onchange=function(){ var no=+s.dataset.pts;
+      if(key[no]){ key[no].pts=parseFloat(s.value); paintKey(); renderAll(); } };
+  });
+  paintKey();
+}
+function paintKey(){
+  $('keygrid').querySelectorAll('.keyrow').forEach(function(row){
+    var no=+row.dataset.no, k=keyOf(no), set=k?k.a:[];
+    row.classList.toggle('unset',!set.length);
+    row.querySelectorAll('.opt').forEach(function(b){
+      b.classList.toggle('on',set.indexOf(b.dataset.ch)>=0); });
+    var ms=row.querySelector('[data-mode]'), ps=row.querySelector('[data-pts]');
+    if(ms){ ms.value=k?k.mode:'AND'; ms.disabled=set.length<2; }
+    if(ps){ ps.value=String(k?k.pts:1); ps.disabled=!set.length; }
+  });
+  var total=scorableItems().length, done=Object.keys(key).length;
+  $('keyState').innerHTML = !test
+    ? '<div class="banner warn"><span class="ic">•</span><div>Load an answer sheet first.</div></div>'
+    : done===0 ? '<div class="banner warn"><span class="ic">!</span><div><b>No answer key yet</b>'+
+        'Papers are still recorded; scores appear once the key is set.</div></div>'
+    : done<total ? '<div class="banner warn"><span class="ic">!</span><div><b>'+done+' of '+total+
+        ' set</b>Items in red are still blank.</div></div>'
+    : '<div class="banner ok"><span class="ic">✓</span><div><b>Answer key complete</b>'+
+        total+' items.</div></div>';
+}
+$('btnKeyClear').onclick=function(){ key={}; paintKey(); renderAll(); };
+$('btnKeyScan').onclick=function(){
+  keyMode=true; cooldownUntil=0;
+  setMsg('KEY MODE — show the sheet with the correct answers shaded.');
+};
+
+/* ================= scoring, results ================= */
+
+/* ===== begin scoring ===== */
+function answerOf(p,no){
+  if(p.overrides.hasOwnProperty(no)) return p.overrides[no];
+  var it=p.res.items.filter(function(x){return x.itemNo===no})[0];
+  return it&&it.status==='MARKED'? it.answers : [];
+}
+/* Is this item right?
+ *
+ *   AND - the shaded boxes must be exactly the letters in the key.
+ *         Missing one, or adding one, is wrong.
+ *   OR  - any ONE of the key's letters is accepted. Shading two is not
+ *         "extra credit", it is hedging, so it does not count. */
+function isCorrect(no,got){
+  var k=keyOf(no); if(!k||!got.length) return false;
+  if(k.mode==='OR') return got.length===1 && k.a.indexOf(got[0])>=0;
+  return got.slice().sort().join('')===k.a.slice().sort().join('');
+}
+function scoreOf(p){
+  var keys=Object.keys(key); if(!keys.length) return null;
+  var c=0, pts=0, max=0;
+  keys.forEach(function(no){
+    var w=keyPts(no); max+=w;
+    if(isCorrect(+no,answerOf(p,+no))){ c++; pts+=w; }
+  });
+  return {correct:c,total:keys.length,
+          points:+pts.toFixed(2),maxPoints:+max.toFixed(2)};
+}
+/* ===== end scoring ===== */
+function needsReview(p){
+  return p.res.items.filter(function(it){
+    return !p.overrides.hasOwnProperty(it.itemNo)&&it.flags.length; }).length;
+}
+function enable(){
+  var on=!!test;
+  $('btnKeyScan').disabled=!on; $('btnKeyClear').disabled=!on;
+  $('btnCsv').disabled=!papers.length;
+}
+function renderAll(){
+  paintKey();
+  // The marked-up photo tracks the key and any corrections made since.
+  try{ paintCapture(); }catch(e){}
+  var sum=$('summary'), host=$('resultsWrap');
+  if(!papers.length){
+    sum.innerHTML='<p class="hint" style="margin:0">No papers scanned yet.</p>';
+    host.innerHTML=''; enable(); return;
+  }
+  var scored=papers.map(scoreOf).filter(Boolean);
+  var mean=scored.length? scored.reduce(function(a,s){return a+s.points},0)/scored.length : null;
+  var review=papers.reduce(function(a,p){return a+needsReview(p)},0);
+  sum.innerHTML='<div class="rowb" style="gap:20px">'+
+    '<div><b style="font-size:22px">'+papers.length+'</b><br><span class="hint">papers</span></div>'+
+    (mean!==null?'<div><b style="font-size:22px">'+mean.toFixed(1)+' / '+scored[0].maxPoints+
+      '</b><br><span class="hint">mean points</span></div>':'')+
+    '<div><b style="font-size:22px">'+review+'</b><br><span class="hint">items to review</span></div></div>';
+  host.innerHTML='<table><tr><th>#</th><th>Student name</th><th>Student no.</th><th>Points</th>'+
+    '<th>Correct</th><th>Status</th><th></th></tr>'+papers.map(function(p,i){
+    var sc=scoreOf(p), rv=needsReview(p);
+    return '<tr class="'+(rv?'flag':'')+'"><td class="n">'+(i+1)+'</td>'+
+      '<td><input type="text" data-name="'+p.id+'" value="'+esc(p.name)+'" placeholder="name"></td>'+
+      '<td class="n">'+esc(p.studentNumber||'—')+'</td>'+
+      '<td class="n">'+(sc? '<b>'+sc.points+' / '+sc.maxPoints+'</b>' : '—')+'</td>'+
+      '<td class="n">'+(sc? sc.correct+' / '+sc.total : '—')+'</td>'+
+      '<td>'+(rv?'<span class="pill warn">'+rv+' to check</span>':'<span class="pill ok">clear</span>')+'</td>'+
+      '<td><button class="btn-o" data-review="'+p.id+'" style="padding:4px 9px;font-size:12px">Review</button> '+
+      '<button class="btn-x" data-del="'+p.id+'">Remove</button></td></tr>';
+  }).join('')+'</table>';
+  host.querySelectorAll('[data-name]').forEach(function(i){
+    i.oninput=function(){ byId(i.dataset.name).name=i.value; };});
+  host.querySelectorAll('[data-review]').forEach(function(b){
+    b.onclick=function(){ openReview(byId(b.dataset.review)); };});
+  host.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(){ papers=papers.filter(function(p){return p.id!==b.dataset.del});
+      renderAll(); enable(); };});
+  enable();
+}
+function byId(id){ return papers.filter(function(p){return p.id===id})[0]; }
+
+function openReview(p){
+  $('dlgTitle').textContent='Review — '+(p.name||p.studentNumber||('paper '+(papers.indexOf(p)+1)));
+  var body=$('dlgBody');
+  body.innerHTML=p.res.items.map(function(it){
+    var chosen=answerOf(p,it.itemNo), k=keyLetters(it.itemNo);
+    return '<div class="itemrow"><span class="no">'+it.itemNo+'</span><span class="fills">'+
+      it.fills.map(function(f){
+        return '<button class="fb'+(chosen.indexOf(f.choice)>=0?' det':'')+
+          (k.indexOf(f.choice)>=0?' key':'')+'" data-item="'+it.itemNo+'" data-ch="'+f.choice+'">'+
+          f.choice+' <span style="opacity:.65">'+f.fill.toFixed(2)+'</span></button>';}).join('')+
+      '</span><span class="st" style="color:'+
+      (p.overrides.hasOwnProperty(it.itemNo)?'var(--dsbe)':it.flags.length?'var(--warn)':'var(--muted)')+
+      '">'+esc(p.overrides.hasOwnProperty(it.itemNo)?'corrected':
+        it.flags.length?it.flags.join(', '):it.status.toLowerCase())+'</span>'+
+      (k.length? '<span class="st" style="width:64px;color:'+
+        (isCorrect(it.itemNo,chosen)?'var(--ok)':'var(--bad)')+'">'+
+        (isCorrect(it.itemNo,chosen)?'+'+keyPts(it.itemNo):'0')+'</span>' : '')+
+      '</div>';
+  }).join('')+'<p class="hint">Tap a letter to set the answer; tap again to clear it. '+
+    'The number is how dark that box was read. Green outline is the answer key. '+
+    'The last column is the points this item earned.</p>';
+  body.querySelectorAll('.fb').forEach(function(b){
+    b.onclick=function(){
+      // Toggle, so a teacher can record a two-letter answer for an
+      // AND item rather than only ever replacing one letter.
+      var no=+b.dataset.item, ch=b.dataset.ch, cur=answerOf(p,no).slice();
+      p.overrides[no]= cur.indexOf(ch)>=0
+        ? cur.filter(function(c){return c!==ch})
+        : cur.concat([ch]).sort();
+      openReview(p); renderAll();
+    };});
+  if(!$('dlg').open) $('dlg').showModal();
+}
+$('dlgClose').onclick=function(){ $('dlg').close(); };
+
+$('btnCsv').onclick=function(){
+  var items=scorableItems().map(function(i){return i.itemNo});
+  var lines=[['Paper','Student name','Student number','Points','Max points',
+              'Correct','Total items','Items to review']
+    .concat(items.map(function(n){return 'Q'+n})).join(',')];
+
+  // Two reference rows, so the marking scheme travels with the marks.
+  lines.push(['KEY','','','','','','','']
+    .concat(items.map(function(n){
+      var k=keyOf(n); if(!k) return '';
+      return q(k.a.join(k.mode==='OR'?'/':'+')); })).join(','));
+  lines.push(['POINTS','','','','','','','']
+    .concat(items.map(function(n){ return keyOf(n)? keyPts(n) : ''; })).join(','));
+
+  papers.forEach(function(p,i){
+    var sc=scoreOf(p);
+    lines.push([i+1,q(p.name),q(p.studentNumber),
+                sc?sc.points:'',sc?sc.maxPoints:'',
+                sc?sc.correct:'',sc?sc.total:'',needsReview(p)]
+      .concat(items.map(function(n){ var a=answerOf(p,n); return a.length?a.join(''):''; })).join(','));
+  });
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=(test?test.doc.testId:'results')+'-results.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){a.remove()},400);
+};
+function q(s){ s=String(s==null?'':s); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+
+renderAll(); enable(); startCamera();
+window.__scan={get papers(){return papers},get test(){return test},get key(){return key},
+  set test(t){ test=t; }, set key(k){ key=k; },
+  buildKeyGrid:buildKeyGrid, paintCapture:paintCapture, renderAll:renderAll,
+  get lastCapture(){return lastCapture}, set lastCapture(v){ lastCapture=v; },
+  get rawCap(){return rawCap},
+  loadSheet:loadSheet, accept:accept, readCanvas:function(c){
+    return S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),test.layout,0);}};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Self-contained build produced by tools/build.ps1 on 2026-08-14 11:18. Do not edit: edit src/ then rebuild. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UCC-Ambassador's Scanner — Answer Sheet Generator | Unida Christian Colleges</title>
+<style>
+  :root{
+    --ucc:#14713C; --ucc-dk:#0E5730; --ucc-lt:#E8F2EB;
+    --dsbe:#14548C; --dsbe-dk:#0E3D68; --dsbe-lt:#E7EFF7;
+    --ink:#17202A; --muted:#5A6672; --line:#D9E1DC; --bg:#F5F8F6;
+    --panel:#FFFFFF; --warn:#9A5B00; --bad:#B02020; --ok:#14713C;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg); color:var(--ink)}
+
+  /* ---------- site header ---------- */
+  .site{background:linear-gradient(100deg,var(--ucc) 0%,var(--ucc-dk) 48%,var(--dsbe-dk) 100%);
+        color:#fff; padding:18px 22px}
+  .site .row{display:flex; align-items:center; gap:16px; max-width:1500px; margin:0 auto}
+  .crest{width:52px;height:52px;border-radius:50%;background:#fff;flex:0 0 auto;
+         display:grid;place-items:center;font-weight:800;color:var(--ucc);
+         font-size:17px;letter-spacing:-.5px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .site h1{margin:0;font-size:20px;font-weight:750;letter-spacing:-.2px}
+  .site h2{margin:2px 0 0;font-size:14px;font-weight:500;opacity:.93}
+  .site .tag{margin-top:5px;font-size:12.5px;opacity:.85}
+
+  /* ---------- how-to ---------- */
+  .howto{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 22px}
+  .howto .inner{max-width:1500px;margin:0 auto}
+  .howto details{border:1px solid var(--line);border-radius:var(--radius);
+                 background:var(--ucc-lt);padding:0 14px}
+  .howto summary{cursor:pointer;padding:11px 0;font-weight:650;color:var(--ucc-dk);
+                 list-style:none;display:flex;align-items:center;gap:8px}
+  .howto summary::-webkit-details-marker{display:none}
+  .howto summary::before{content:"▸";transition:transform .15s}
+  .howto details[open] summary::before{transform:rotate(90deg)}
+  .howto ol{margin:2px 0 14px;padding-left:22px}
+  .howto li{margin:5px 0;font-size:13.5px}
+  .howto .note{background:#fff;border-left:3px solid var(--dsbe);padding:9px 12px;
+               border-radius:6px;margin:10px 0 14px;font-size:13px;color:var(--muted)}
+
+  /* ---------- layout ---------- */
+  .wrap{display:grid;grid-template-columns:390px 1fr;gap:18px;
+        max-width:1500px;margin:0 auto;padding:18px 22px 40px;align-items:start}
+  @media(max-width:1050px){.wrap{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);
+        border-radius:var(--radius);overflow:hidden}
+  .card > h3{margin:0;padding:11px 14px;font-size:12.5px;font-weight:700;
+             text-transform:uppercase;letter-spacing:.06em;color:#fff;
+             background:var(--ucc)}
+  .card.blue > h3{background:var(--dsbe)}
+  .card .body{padding:14px}
+  aside .card{margin-bottom:14px}
+
+  label.lbl{display:block;font-size:12px;font-weight:650;color:var(--muted);
+            margin:11px 0 4px;letter-spacing:.02em}
+  label.lbl:first-child{margin-top:0}
+  input[type=text],select,textarea{width:100%;font:inherit;font-size:14px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink)}
+  input[type=text]:focus,select:focus,textarea:focus{outline:2px solid var(--dsbe);
+    outline-offset:-1px;border-color:var(--dsbe)}
+  textarea{resize:vertical;min-height:78px;line-height:1.5}
+  .fixed{padding:8px 10px;border:1px dashed var(--line);border-radius:8px;
+         background:var(--ucc-lt);font-size:14px;font-weight:600;color:var(--ucc-dk)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;cursor:pointer}
+
+  button{font:inherit;font-weight:650;border-radius:8px;cursor:pointer;padding:9px 14px;
+         border:1px solid transparent}
+  .btn-p{background:var(--ucc);color:#fff}
+  .btn-p:hover{background:var(--ucc-dk)}
+  .btn-b{background:var(--dsbe);color:#fff}
+  .btn-b:hover{background:var(--dsbe-dk)}
+  .btn-o{background:#fff;color:var(--dsbe);border-color:var(--dsbe)}
+  .btn-o:hover{background:var(--dsbe-lt)}
+  .btn-x{background:#fff;color:var(--bad);border-color:#E7C4C4;padding:5px 9px;font-size:12px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+
+  /* ---------- parts ---------- */
+  .part{border:1px solid var(--line);border-radius:9px;margin-bottom:11px;
+        background:#FBFDFC}
+  .part .ph{display:flex;align-items:center;gap:8px;padding:8px 10px;
+            border-bottom:1px solid var(--line);background:var(--dsbe-lt);
+            border-radius:8px 8px 0 0}
+  .part .ph b{font-size:13px;color:var(--dsbe-dk);flex:1}
+  .part .pb{padding:10px}
+  .choicegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:5px}
+  .choicegrid label{display:flex;align-items:center;justify-content:center;gap:4px;
+    border:1px solid var(--line);border-radius:6px;padding:5px 2px;font-size:12.5px;
+    cursor:pointer;background:#fff;user-select:none}
+  .choicegrid label.on{background:var(--ucc-lt);border-color:var(--ucc);
+    color:var(--ucc-dk);font-weight:700}
+  .choicegrid input{margin:0}
+
+  /* ---------- stats / preview ---------- */
+  .stats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13px}
+  .stats b{font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;
+        font-weight:700;background:var(--ucc-lt);color:var(--ucc-dk)}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;padding:12px 14px;
+           border-bottom:1px solid var(--line);background:#FAFCFB;align-items:center}
+  .actions .sp{flex:1}
+  .pages{padding:16px;display:grid;gap:18px;justify-items:center;background:#EDF1EE}
+  svg.sheetpage{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);
+                max-width:100%;height:auto;display:block}
+  .err{margin:14px;padding:12px 14px;border:1px solid #E7C4C4;background:#FCF4F4;
+       color:var(--bad);border-radius:8px;white-space:pre-wrap;font-size:13.5px}
+  .hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+
+  /* ---------- sheet status ---------- */
+  .st{border-radius:8px;padding:10px 12px;font-size:13.5px;display:flex;
+      gap:9px;align-items:flex-start;line-height:1.45}
+  .st .ic{font-weight:800;flex:0 0 auto;font-size:15px;line-height:1.2}
+  .st.ok{background:var(--ucc-lt);color:var(--ucc-dk)}
+  .st.warn{background:#FDF4E3;color:var(--warn)}
+  .st.bad{background:#FCF0F0;color:var(--bad)}
+  .st b{display:block;margin-bottom:1px}
+  .stlist{margin:9px 0 0;padding:0;list-style:none}
+  .stlist li{font-size:12.8px;padding:7px 10px;border-radius:7px;margin-top:6px;
+             line-height:1.45}
+  .stlist li.fix{background:var(--dsbe-lt);color:var(--dsbe-dk)}
+  .stlist li.stop{background:#FCF0F0;color:var(--bad)}
+  .stlist li b{display:inline;font-weight:700}
+  .blocked{background:#FCF0F0;border:1px solid #E7C4C4;color:var(--bad);
+           border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600}
+
+  /* ---------- footer ---------- */
+  footer.site-f{background:var(--ink);color:#C9D3CE;padding:22px;margin-top:10px}
+  footer.site-f .inner{max-width:1500px;margin:0 auto;display:flex;
+    flex-wrap:wrap;gap:18px;justify-content:space-between;font-size:13px}
+  footer.site-f b{color:#fff}
+  footer.site-f a{color:#9DC6AE}
+
+  @media print{
+    .site,.howto,aside,.actions,footer.site-f,.card>h3{display:none!important}
+    .wrap{display:block;padding:0;max-width:none}
+    .card,.pages{border:0;background:#fff;padding:0;gap:0}
+    svg.sheetpage{box-shadow:none;page-break-after:always;width:100%}
+    @page{size:auto;margin:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="row">
+    <div class="crest">UCC</div>
+    <div>
+      <h1>Unida Christian Colleges</h1>
+      <h2>Department of Science in Basic Education</h2>
+      <div class="tag">UCC-Ambassador's Scanner — Answer Sheet Generator · scannable, photocopy-ready assessment sheets
+        &nbsp;·&nbsp; <a href="UCC-Ambassadors-Reader.html" style="color:#fff">Read answer sheets →</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="howto"><div class="inner">
+  <details open>
+    <summary>How to use this generator</summary>
+    <ol>
+      <li><b>Fill in the header.</b> Type the test title, your department, then choose the grade level and type the subject. The school name is added automatically.</li>
+      <li><b>Write your directions.</b> Type them in the Directions box — one instruction per line. They are printed inside a box on the sheet.</li>
+      <li><b>Add your parts.</b> Click <i>Add part</i> for each section of the test. For every part choose the item type, the number of items, and — for choice-type items — tick exactly which letters to print (A–J).</li>
+      <li><b>Check the preview.</b> It updates as you type and shows the real printed size. The summary tells you how many sheets each student needs and how many copies fit on one sheet of paper.</li>
+      <li><b>Download or print.</b> <i>Download PDF</i> gives you a file to keep and photocopy. <i>Download PNG</i> gives you a high-resolution image (300&nbsp;DPI) you can drop into Google Docs, Sites or Word and resize. <i>Print</i> opens your printer dialog.</li>
+    </ol>
+    <div class="note"><b>Before photocopying:</b> print one test page first and measure the calibration bar at the bottom of each sheet with a ruler. It must be exactly the length printed beside it. If it is short, your printer is shrinking the page — set scaling to <b>100%</b> and turn off <b>Fit to page</b>, then print again. A shrunk sheet will not scan.</div>
+  </details>
+</div></div>
+
+<div class="wrap">
+  <aside>
+    <div class="card"><h3>Header</h3><div class="body">
+      <label class="lbl" for="fTitle">Test title</label>
+      <input type="text" id="fTitle" placeholder="e.g. First Quarter Summative Test">
+      <label class="lbl">School</label>
+      <div class="fixed">Unida Christian Colleges</div>
+      <label class="lbl" for="fDept">Department name</label>
+      <input type="text" id="fDept" placeholder="e.g. Department of Science in Basic Education">
+      <div class="two">
+        <div><label class="lbl" for="fGrade">Grade level</label><select id="fGrade"></select></div>
+        <div><label class="lbl" for="fSubject">Subject</label>
+             <input type="text" id="fSubject" placeholder="e.g. Science 8"></div>
+      </div>
+    </div></div>
+
+    <div class="card blue"><h3>Student information</h3><div class="body">
+      <p class="hint" style="margin-top:0">Name, Section and Date lines are always printed.</p>
+      <label class="chk"><input type="checkbox" id="fStudentNo" checked>
+        Include the 8-digit Student Number shading grid</label>
+      <p class="hint">The grid is the tallest element on the sheet. Turning it off
+        for short quizzes fits noticeably more copies on one sheet of paper.</p>
+    </div></div>
+
+    <div class="card"><h3>Directions</h3><div class="body">
+      <textarea id="fInstructions" placeholder="One instruction per line."></textarea>
+    </div></div>
+
+    <div class="card blue"><h3>Test parts</h3><div class="body">
+      <div id="parts"></div>
+      <button class="btn-b" id="addPart" style="width:100%">+ Add part</button>
+    </div></div>
+
+    <div class="card"><h3>Paper &amp; output</h3><div class="body">
+      <div class="two">
+        <div><label class="lbl" for="fPaper">Paper size</label><select id="fPaper"></select></div>
+        <div><label class="lbl" for="fWidth">Sheet width</label>
+          <select id="fWidth">
+            <option value="auto">Automatic (least paper)</option>
+            <option value="narrow">Narrow — 92 mm</option>
+            <option value="wide">Wide — 190 mm</option>
+          </select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="fCopies" checked>
+        Fill each page with copies when the test is one sheet</label>
+      <label class="chk"><input type="checkbox" id="fSample">
+        Show scanner reading windows (preview only)</label>
+    </div></div>
+
+    <div class="card"><h3>Sheet status</h3><div class="body">
+      <div id="status"></div>
+    </div></div>
+  </aside>
+
+  <section class="card">
+    <div class="actions">
+      <button class="btn-p" id="btnPdf">⬇ Download PDF</button>
+      <button class="btn-o" id="btnPng" title="High-resolution PNG at 300 DPI — safe to resize">⬇ Download PNG</button>
+      <button class="btn-o" id="btnPrint">🖨 Print</button>
+      <span class="sp"></span>
+      <span id="summary" class="pill">—</span>
+    </div>
+    <div class="body" style="padding:12px 14px;border-bottom:1px solid var(--line)">
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="out" class="pages"></div>
+  </section>
+</div>
+
+<footer class="site-f"><div class="inner">
+  <div>
+    <b>Unida Christian Colleges</b><br>
+    Department of Science in Basic Education<br>
+    City of Imus, Cavite
+  </div>
+  <div>
+    <b>Developed by</b><br>
+    Mr. Lemuel Ramos, LPT<br>
+    Science Supervisor - DSBE
+  </div>
+  <div>
+    <b>UCC-Ambassador's Scanner </b><br>
+    Answer Sheet Generator · v2.0.0<br>
+    Sheet spec <span id="fHash">—</span>
+  </div>
+  <div style="width:100%;border-top:1px solid #2C3A34;padding-top:12px;font-size:12px">
+    © <span id="fYear"></span> Unida Christian Colleges — Department of Science in
+    Basic Education. For UCC use only.
+  </div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- ?v= busts the browser cache. Bump it whenever a src/ file changes,
+     or you will be testing yesterday's geometry against today's sheet. -->
+<script>
+/* ===== inlined: src/io/testfile.js ===== */
+/* =====================================================================
+ * UCC-Ambassador's Scanner - test data carried inside the sheet itself
+ * ---------------------------------------------------------------------
+ * The reader needs the sheet's CONFIG to know where the marks are. Asking
+ * the teacher to keep a separate .json beside the sheet is one more file
+ * to lose, so the config travels inside the answer sheet they already
+ * have: a PNG text chunk, or the PDF's document properties.
+ *
+ * Upload the sheet, get the geometry. Nothing else to carry.
+ *
+ * The reader still rebuilds the layout with the shared engine and checks
+ * layoutHash, so a doctored or mismatched file cannot be graded against
+ * the wrong geometry.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var MAGIC = 'UCCTEST1:';        // marker + base64(JSON), ASCII-safe
+  var PNG_KEYWORD = 'ucctest';
+
+  /* ---------- base64 of UTF-8 (btoa alone breaks on non-Latin-1) ----- */
+
+  function encodePayload(obj) {
+    var json = JSON.stringify(obj);
+    var utf8 = unescape(encodeURIComponent(json));
+    return MAGIC + btoa(utf8);
+  }
+
+  function decodePayload(str) {
+    var i = str.indexOf(MAGIC);
+    if (i < 0) return null;
+    var b64 = str.slice(i + MAGIC.length).match(/^[A-Za-z0-9+/=]+/);
+    if (!b64) return null;
+    try {
+      return JSON.parse(decodeURIComponent(escape(atob(b64[0]))));
+    } catch (e) { return null; }
+  }
+
+  /* ---------- CRC32 (PNG chunks require it) -------------------------- */
+
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function u32(n) {
+    return new Uint8Array([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  }
+
+  /* ---------- PNG ---------------------------------------------------- */
+
+  /** Insert a tEXt chunk carrying the config, straight after IHDR. */
+  function embedInPng(arrayBuffer, config) {
+    var src = new Uint8Array(arrayBuffer);
+    // 8-byte signature, then IHDR (length 13 + 12 bytes of framing).
+    var insertAt = 8 + 4 + 4 + 13 + 4;
+    if (src.length < insertAt) return arrayBuffer;
+
+    var text = PNG_KEYWORD + ' ' + encodePayload(config);
+    var data = new Uint8Array(text.length);
+    for (var i = 0; i < text.length; i++) data[i] = text.charCodeAt(i) & 0xFF;
+
+    var type = new Uint8Array([0x74, 0x45, 0x58, 0x74]);   // 'tEXt'
+    var crcInput = new Uint8Array(type.length + data.length);
+    crcInput.set(type, 0); crcInput.set(data, type.length);
+
+    var chunk = new Uint8Array(12 + data.length);
+    chunk.set(u32(data.length), 0);
+    chunk.set(type, 4);
+    chunk.set(data, 8);
+    chunk.set(u32(crc32(crcInput)), 8 + data.length);
+
+    var out = new Uint8Array(src.length + chunk.length);
+    out.set(src.subarray(0, insertAt), 0);
+    out.set(chunk, insertAt);
+    out.set(src.subarray(insertAt), insertAt + chunk.length);
+    return out.buffer;
+  }
+
+  /* ---------- reading (PNG or PDF) ----------------------------------- */
+
+  /**
+   * Pull the config out of an uploaded sheet. Both formats are scanned as
+   * raw bytes: the PNG chunk is plain text, and jsPDF writes its document
+   * properties uncompressed, so one search handles both without needing
+   * a PDF parser.
+   */
+  function readFromBuffer(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var CHUNK = 0x8000, parts = [];
+    for (var i = 0; i < bytes.length; i += CHUNK) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+    }
+    return decodePayload(parts.join(''));
+  }
+
+  function looksLikePng(buf) {
+    var b = new Uint8Array(buf, 0, Math.min(8, buf.byteLength));
+    return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+  }
+  function looksLikePdf(buf) {
+    var b = new Uint8Array(buf, 0, Math.min(5, buf.byteLength));
+    return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46;   // %PDF
+  }
+
+  root.ESTestFile = {
+    MAGIC: MAGIC,
+    encodePayload: encodePayload,
+    decodePayload: decodePayload,
+    embedInPng: embedInPng,
+    readFromBuffer: readFromBuffer,
+    looksLikePng: looksLikePng,
+    looksLikePdf: looksLikePdf
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.ESTestFile;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/constants.js ===== */
+/* =====================================================================
+ * EduScan PH — Answer Sheet Geometry Constants  (v2.0.0)
+ * ---------------------------------------------------------------------
+ * SINGLE SOURCE OF TRUTH for sheet geometry.
+ *
+ * v2 changes from v1:
+ *   - Shading marks are BOXES (taller than wide), not circles.
+ *   - A "sheet" is a variable-size scannable unit; a "page" tiles 1..N
+ *     sheets. A 10-item quiz uses a fraction of an A4; a 100-item test
+ *     uses most of it. Same idea as ZipGrade's custom-size wizard.
+ *   - Optimised for black-and-white photocopying: thick strokes, solid
+ *     fills, no greys anywhere on the sheet.
+ *
+ * Units: millimetres. Origin: top-left of the PAGE. Sheet-local
+ * coordinates are offset by the sheet's page position at layout time,
+ * so everything the scanner receives is already in page space.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  /* ---------- Paper ------------------------------------------------- */
+
+  var PAPER = {
+    A4:     { id: 'A4',     label: 'A4 (210 × 297 mm)',        widthMm: 210.0,   heightMm: 297.0 },
+    LETTER: { id: 'LETTER', label: 'Letter (8.5 × 11 in)',     widthMm: 215.9,   heightMm: 279.4 },
+    LEGAL:  { id: 'LEGAL',  label: 'Legal / Long (8.5 × 13 in)', widthMm: 215.9, heightMm: 330.2 }
+  };
+
+  var PAGE = {
+    marginMm: 8.0,        // page edge -> tiling area
+    gutterMm: 6.0,        // between tiled sheets (also the cut allowance)
+    safeMarginMm: 6.5     // worst-case unprintable band on consumer printers
+  };
+
+  /* ---------- Sheet shell ------------------------------------------- */
+  /* A sheet is self-contained: its own markers, its own QR, its own
+   * calibration bar. Sheets are cut apart before scanning.            */
+
+  var SHEET = {
+    markerSizeMm: 6.0,
+    markerInsetMm: 5.0,     // sheet edge -> marker outer edge
+    markerQuietMm: 3.0,
+    keyFraction: 0.35,      // orientation marker along the bottom frame edge
+    paddingMm: 14.0,        // sheet edge -> content box (5 + 6 + 3)
+    // The left padding is wider to carry the timing rail. Timing ticks
+    // let the scanner re-find each row's y after warping, which absorbs
+    // the non-uniform stretch a photocopier introduces.
+    paddingLeftMm: 19.0,
+    timingRailXMm: 14.5,
+    timingRailWidthMm: 3.5,
+    timingRailHeightMm: 2.0,
+    borderStrokeMm: 0.4,    // printed sheet outline / cut guide
+    // Widths chosen so two narrow sheets tile across A4:
+    //   92 + 6 + 92 = 190 = 210 - 2*8 - ... (see PAGE.marginMm)
+    widthNarrowMm: 92.0,
+    widthWideMm: 190.0,
+    minHeightMm: 70.0,
+    // Detector tuning, not sheet geometry — deliberately excluded from
+    // layoutHash so it can be retuned without invalidating printed sheets.
+    //
+    // minFillRatio is now only a coarse "is this a blob, not a stroke"
+    // test. It is deliberately loose.
+    //
+    // Solidity looked like the way to tell a solid square from a QR
+    // finder pattern (~0.67), but blur inflates the bounding box faster
+    // than the ink area, so a real marker measures 0.85 in a crisp photo,
+    // 0.69 in a slightly soft one, and lower again out of focus. Every
+    // value tried rejected genuine corners under some capture. The two
+    // populations are simply not separable by this statistic.
+    //
+    // Rejection now comes from evidence that cannot be blurred away:
+    // markers are the largest solid blobs (size cluster), they are the
+    // outermost ink (max-area quad on the hull), and the fifth marker
+    // must land where the layout says (residual check). A QR finder
+    // passing this filter is harmless - it sits inside the marker
+    // rectangle and cannot extend the hull.
+    marker: { minFillRatio: 0.55, maxAspectSkew: 0.35, searchRadiusMm: 12.0 }
+  };
+
+  /* ---------- The shading mark (box) -------------------------------- */
+  /* Taller than wide. Height carries the ink area, so width can shrink
+   * and columns pack tighter; the modest height keeps rows tight too.
+   * Circles had to buy area with diameter, which cost BOTH axes.     */
+
+  var MARK = {
+    widthMm: 3.2,
+    heightMm: 4.6,
+    strokeMm: 0.35,        // thick enough to survive 3 photocopy passes
+    cornerRadiusMm: 0.4,
+    rowPitchMm: 5.6,       // was 6.5 with circles  (-14 %)
+    choicePitchMm: 4.8,    // was 6.5 with circles  (-26 %)
+
+    // Scanner sample window: an inset rectangle, as a fraction of the
+    // box. Must clear the printed stroke or every empty box reads dark,
+    // and must leave enough slack that a small registration error does
+    // not push the window off its own box (see TOLERANCES below).
+    sampleInsetXFactor: 0.28,
+    sampleInsetYFactor: 0.24,
+
+    // Local paper-white reference: a thin rectangular ring just outside
+    // the box. Per-mark, so a shadow across the sheet cancels out.
+    whiteRingGapMm: 0.20,
+    whiteRingWidthMm: 0.45
+  };
+
+  /* ---------- Item grid --------------------------------------------- */
+
+  var GRID = {
+    labelWidthMm: 6.5,     // right-aligned item number, up to 3 digits
+    labelGapMm: 2.0,
+    gutterMm: 6.0,         // between item columns
+    headerBandMm: 7.0,     // part title + choice letters
+    writeInGapMm: 2.5,     // marks -> ruled line (modified true/false)
+    writeInRuleMm: 34.0,
+    ruleStrokeMm: 0.3
+  };
+
+  /* ---------- Student number grid ----------------------------------- */
+
+  var IDGRID = {
+    digits: 8,             // fixed by the DSBE requirement
+    boxWidthMm: 2.8,
+    boxHeightMm: 3.4,
+    strokeMm: 0.3,
+    colPitchMm: 4.6,
+    rowPitchMm: 4.2,
+    labelWidthMm: 3.5,     // the digit 0-9, right-aligned beside its row
+    labelGapMm: 1.5,
+    writeBoxHeightMm: 6.0, // hand-written digit boxes above the grid
+    writeBoxWidthMm: 4.0
+  };
+
+  /* ---------- Typography (mm, cap-ish) ------------------------------ */
+
+  var TYPE = {
+    titleMm: 4.6,
+    schoolMm: 3.5,
+    deptMm: 2.9,
+    metaMm: 2.8,
+    fieldLabelMm: 2.3,
+    partTitleMm: 3.0,
+    choiceLabelMm: 2.6,
+    itemNoMm: 2.7,
+    idLabelMm: 2.4,
+    instructionMm: 2.5,
+    footerMm: 2.2
+  };
+
+  /* ---------- QR ----------------------------------------------------- */
+
+  var QR = {
+    sizeNarrowMm: 15.0,
+    sizeWideMm: 18.0,
+    quietZoneMm: 2.0,
+    payloadPrefix: 'ES2'
+  };
+
+  /* ---------- Calibration bar --------------------------------------- */
+
+  var CALIBRATION = {
+    lengthNarrowMm: 50.0,
+    lengthWideMm: 100.0,
+    tickEveryMm: 10.0,
+    tickHeightMm: 1.4,
+    strokeMm: 0.4
+  };
+
+  /* ---------- Scanner decision contract ----------------------------- */
+
+  /* Scanner decision thresholds.
+   *
+   * DELIBERATELY NOT in layoutHash. These are reading parameters, not
+   * printed geometry — they move no mark. Hashing them would mean every
+   * threshold tune invalidated every sheet already printed, including
+   * the very scans you tuned against.
+   *
+   * The decision is primarily RELATIVE. An absolute cut-off alone is
+   * fragile: it has to hold across pencil vs ballpen, fresh vs worn
+   * paper, sunlight vs fluorescent tubes. Separation between the darkest
+   * and second-darkest box in a row is far more stable than either
+   * value on its own, so `markedSeparation` carries most of the weight
+   * and `markedMin` only rules out an empty row.
+   */
+  var DECISION = {
+    markedMin: 0.12,         // floor: below this, nothing counts as ink
+    blankMax: 0.10,          // above this, a box is not clean paper
+    markedSeparation: 0.15,  // winner must beat the runner-up by this
+    multiMarkDeltaMax: 0.10, // closer than this = two real marks
+    minSamplePx: 6
+  };
+  // The floor is deliberately low. A faint pencil on grey photocopy paper
+  // reads around 0.20-0.25 fill, well under any "half dark" intuition, so
+  // a high floor rejects real answers. Separation does the discriminating:
+  // one box at 0.23 with the rest at 0.00 is unambiguous, while 0.23 vs
+  // 0.22 is two marks no matter how dark either one is.
+  // TODO(Batch 2, real scans): confirm against >=200 photographed sheets
+  // across pencil/ballpen and print/photocopy before this ships.
+
+  var TOLERANCES = {
+    maxRotationDeg: 12.0,
+    maxPerspectiveTiltDeg: 25.0,
+    maxUniformScaleErrorPct: 6.0,
+    maxLocalStretchPct: 1.5,
+    // Resolution is a density limit, not a size limit. A 92 mm narrow
+    // sheet needs far fewer pixels than a 258 mm one to be equally
+    // readable, so gating on the sheet's long edge in pixels refuses
+    // perfectly good captures of small sheets. What has to hold is that
+    // the sample window covers enough pixels to average: at 3 px/mm the
+    // 1.41 x 2.39 mm window is about 4 x 7 px, which survives blur and
+    // sensor noise. Below ~2 px/mm reads go wrong while still looking
+    // geometrically valid.
+    // Measured, not guessed: captures at 2.9 px/mm read 100% correctly,
+    // while 1.8 px/mm produced silent errors. 2.4 sits above the failure
+    // point with margin, without rejecting good hand-held photos.
+    minPxPerMm: 2.4,
+    // Registration error the pipeline must absorb. A box has two very
+    // different failure modes, so it gets two budgets:
+    //   soft — the sample window slides partly off its OWN box, so a
+    //          shaded box reads lighter. Degrades accuracy.
+    //   hard — the window touches the NEIGHBOURING box's ink, which
+    //          produces a wrong answer. Must never happen.
+    maxMarkCentreErrorMm: 0.50,
+    hardErrorSafetyFactor: 3.0
+  };
+
+  /* ---------- Brand (UI only — never printed on the sheet) ---------- */
+
+  var BRAND = {
+    institution: 'Unida Christian Colleges',
+    department: 'Department of Science in Basic Education',
+    developer: 'Mr. Lemuel Ramos, LPT',
+    uccGreen: '#14713C',
+    dsbeBlue: '#14548C'
+  };
+
+  var GRADE_LEVELS = ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4',
+    'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10',
+    'Grade 11', 'Grade 12'];
+
+  var PART_LABELS = ['Part I', 'Part II', 'Part III', 'Part IV', 'Part V',
+    'Part VI', 'Part VII', 'Part VIII', 'Part IX', 'Part X'];
+
+  /* ---------- Unit conversion --------------------------------------- */
+
+  var MM_PER_INCH = 25.4;
+  var MM_PER_PT = MM_PER_INCH / 72;
+  function mmToPx(mm, dpi) { return (mm / MM_PER_INCH) * dpi; }
+  function pxToMm(px, dpi) { return (px / dpi) * MM_PER_INCH; }
+  function mmToPt(mm) { return mm / MM_PER_PT; }
+
+  /* ---------- Derived helpers --------------------------------------- */
+
+  /** Marker centres for a sheet of the given size, in SHEET-local mm. */
+  function sheetMarkerCentres(wMm, hMm) {
+    var h = SHEET.markerSizeMm / 2;
+    var x0 = SHEET.markerInsetMm + h, y0 = SHEET.markerInsetMm + h;
+    var x1 = wMm - SHEET.markerInsetMm - h, y1 = hMm - SHEET.markerInsetMm - h;
+    return [
+      { id: 'TL',  role: 'homography', x: x0, y: y0 },
+      { id: 'TR',  role: 'homography', x: x1, y: y0 },
+      { id: 'BR',  role: 'homography', x: x1, y: y1 },
+      { id: 'BL',  role: 'homography', x: x0, y: y1 },
+      { id: 'KEY', role: 'orientation',
+        x: x0 + SHEET.keyFraction * (x1 - x0), y: y1 }
+    ];
+  }
+
+  /** Sample + white-ring geometry for one mark box. */
+  function markRegions() {
+    var w = MARK.widthMm, h = MARK.heightMm;
+    return {
+      sampleWidthMm: round3(w * (1 - 2 * MARK.sampleInsetXFactor)),
+      sampleHeightMm: round3(h * (1 - 2 * MARK.sampleInsetYFactor)),
+      whiteRingInnerHalfWMm: round3(w / 2 + MARK.whiteRingGapMm),
+      whiteRingInnerHalfHMm: round3(h / 2 + MARK.whiteRingGapMm),
+      whiteRingOuterHalfWMm: round3(w / 2 + MARK.whiteRingGapMm + MARK.whiteRingWidthMm),
+      whiteRingOuterHalfHMm: round3(h / 2 + MARK.whiteRingGapMm + MARK.whiteRingWidthMm)
+    };
+  }
+
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+
+  var API = {
+    SPEC_VERSION: '2.0.0',
+    PAPER: PAPER, PAGE: PAGE, SHEET: SHEET, MARK: MARK, GRID: GRID,
+    IDGRID: IDGRID, TYPE: TYPE, QR: QR, CALIBRATION: CALIBRATION,
+    DECISION: DECISION, TOLERANCES: TOLERANCES, BRAND: BRAND,
+    GRADE_LEVELS: GRADE_LEVELS, PART_LABELS: PART_LABELS,
+    MM_PER_INCH: MM_PER_INCH, MM_PER_PT: MM_PER_PT,
+    mmToPx: mmToPx, pxToMm: pxToMm, mmToPt: mmToPt,
+    sheetMarkerCentres: sheetMarkerCentres, markRegions: markRegions
+  };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/itemtypes.js ===== */
+/* =====================================================================
+ * EduScan PH — Item Type Registry
+ * ---------------------------------------------------------------------
+ * Every assessment type a teacher can choose, and what it means
+ * GEOMETRICALLY. Many types are pedagogically distinct but produce the
+ * same marks (Best Answer and Scenario-Based MC are both "choose one
+ * of N"), so the registry separates the two concerns: `family` drives
+ * layout, everything else drives the UI and, later, the grading engine.
+ *
+ * families
+ *   choice      : one row of labelled boxes; teacher picks which labels
+ *   fixed       : one row of boxes with a fixed, non-editable label set
+ *   fixed_write : fixed boxes plus a ruled correction line
+ *   write       : ruled lines only, no boxes (AI-assisted grading)
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var ALPHABET = ['A','B','C','D','E','F','G','H','I','J'];
+
+  function choice(id, name, opts) {
+    opts = opts || {};
+    return {
+      id: id, name: name, group: 'selection', family: 'choice',
+      editableChoices: true,
+      minChoices: opts.min || 2,
+      maxChoices: opts.max || 10,
+      defaultChoices: opts.def || 4,
+      labelSet: ALPHABET,
+      multiSelect: !!opts.multi,
+      note: opts.note || null
+    };
+  }
+
+  function fixed(id, name, labels, opts) {
+    opts = opts || {};
+    return {
+      id: id, name: name, group: 'selection',
+      family: opts.write ? 'fixed_write' : 'fixed',
+      editableChoices: false,
+      labelSet: labels, defaultChoices: labels.length,
+      minChoices: labels.length, maxChoices: labels.length,
+      multiSelect: !!opts.multi,
+      writeRuleMm: opts.write || null,
+      note: opts.note || null
+    };
+  }
+
+  function write(id, name, lines, columns, note) {
+    return {
+      id: id, name: name, group: 'supply', family: 'write',
+      editableChoices: false,
+      defaultLines: lines, columns: columns,
+      grading: 'ai_assisted', note: note || null
+    };
+  }
+
+  /* ---------- Selection types (16) ---------------------------------- */
+
+  var SELECTION = [
+    choice('multiple_choice',        'Multiple Choice'),
+    fixed ('true_false',             'True or False', ['T','F']),
+    fixed ('modified_true_false',    'Modified True or False', ['T','F'],
+           { write: 34.0, note: 'Boxes plus a ruled line for the correction.' }),
+    choice('matching',               'Matching Type', { def: 5, max: 10 }),
+    choice('multiple_response',      'Multiple Response',
+           { multi: true, note: 'Students may shade more than one box.' }),
+    fixed ('yes_no',                 'Yes or No', ['Y','N']),
+    fixed ('alternative_response',   'Alternative Response', ['A','B']),
+    choice('assertion_reason',       'Assertion–Reason', { def: 5, min: 4, max: 5 }),
+    choice('best_answer',            'Best Answer'),
+    choice('classification',         'Classification', { def: 4, max: 8 }),
+    choice('sequence_ordering',      'Sequence / Ordering', { def: 5, max: 10 }),
+    choice('scenario_mc',            'Scenario-Based Multiple Choice'),
+    choice('problem_solving_mc',     'Problem-Solving Multiple Choice'),
+    choice('data_interpretation_mc', 'Data Interpretation Multiple Choice'),
+    choice('negative_mc',            'Negative / EXCEPT Multiple Choice'),
+    choice('completion_mc',          'Completion-Type Multiple Choice')
+  ];
+
+  /* ---------- Supply types (16) ------------------------------------- */
+  /* defaultLines and columns are starting points the teacher can
+   * override per part; they only affect how much sheet space is used. */
+
+  var SUPPLY = [
+    write('fill_in_the_blank',   'Fill-in-the-Blank',           1, 2),
+    write('completion',          'Completion',                  1, 2),
+    write('identification',      'Identification',              1, 2),
+    write('short_answer',        'Short Answer',                2, 2),
+    write('enumeration',         'Enumeration',                 4, 2,
+          'One ruled line per expected entry.'),
+    write('listing',             'Listing',                     4, 2),
+    write('definition',          'Definition',                  2, 2),
+    write('description',         'Description',                 3, 1),
+    write('series_completion',   'Series / Pattern Completion', 1, 2),
+    write('calculation',         'Calculation / Computation',   5, 1,
+          'Space for solution work, not just the answer.'),
+    write('problem_solving',     'Problem Solving',             5, 1),
+    write('structured_response', 'Structured Response',         4, 1),
+    write('constructed_response','Constructed Response',        5, 1),
+    write('restricted_essay',    'Restricted-Response Essay',   8, 1),
+    write('extended_essay',      'Extended-Response Essay',    14, 1),
+    write('essay',               'Essay',                      12, 1)
+  ];
+
+  var ALL = SELECTION.concat(SUPPLY);
+  var BY_ID = {};
+  ALL.forEach(function (t) { BY_ID[t.id] = t; });
+
+  function get(id) {
+    var t = BY_ID[id];
+    if (!t) throw new Error('Unknown item type: ' + id);
+    return t;
+  }
+
+  function isSelection(id) { return get(id).group === 'selection'; }
+  function isSupply(id)    { return get(id).group === 'supply'; }
+
+  /** Labels actually printed for a part, honouring the teacher's picks. */
+  function resolveLabels(part) {
+    var t = get(part.type);
+    if (t.family === 'write') return [];
+    if (!t.editableChoices) return t.labelSet.slice();
+    if (Array.isArray(part.choices) && part.choices.length >= 2) {
+      // Keep the teacher's set but always print in alphabet order.
+      return t.labelSet.filter(function (l) { return part.choices.indexOf(l) >= 0; });
+    }
+    return t.labelSet.slice(0, t.defaultChoices);
+  }
+
+  var API = {
+    ALPHABET: ALPHABET,
+    SELECTION_TYPES: SELECTION,
+    SUPPLY_TYPES: SUPPLY,
+    ALL_TYPES: ALL,
+    getType: get,
+    isSelectionType: isSelection,
+    isSupplyType: isSupply,
+    resolveLabels: resolveLabels
+  };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/hash.js ===== */
+/* =====================================================================
+ * EduScan PH — Layout Hash (v2)
+ * ---------------------------------------------------------------------
+ * A short, stable fingerprint of everything that affects SCANNING.
+ *
+ * The generator stamps it into the QR payload; the scanner recomputes it
+ * from the layout it fetched by testId and refuses to grade on mismatch.
+ * This is the guard against the worst failure mode in an OMR system — a
+ * sheet printed from one geometry read with another, which produces
+ * confidently wrong scores instead of an error.
+ *
+ * EXCLUDED (cosmetic — old printed sheets keep scanning): test title,
+ * department, grade level, subject, part titles, directions text.
+ *
+ * FNV-1a 32-bit: no dependencies, identical in browser, Node and Apps
+ * Script.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  function fnv1a32(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  // Quantise to 0.01 mm. Float noise from a different JS engine must not
+  // change the fingerprint; 0.01 mm is far below the error budget.
+  function q(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return String(v);
+    return (Math.round(v * 100) / 100).toFixed(2);
+  }
+
+  function layoutHash(layout) {
+    var p = [];
+    p.push('v', layout.specVersion, 'paper', layout.paper.id,
+           q(layout.paper.widthMm), q(layout.paper.heightMm));
+
+    var mt = layout.markTemplate, R = mt.regions;
+    p.push('mk', q(mt.widthMm), q(mt.heightMm), q(mt.rowPitchMm),
+           q(mt.choicePitchMm), q(R.sampleWidthMm), q(R.sampleHeightMm),
+           q(R.whiteRingInnerHalfWMm), q(R.whiteRingOuterHalfWMm),
+           q(R.whiteRingInnerHalfHMm), q(R.whiteRingOuterHalfHMm));
+
+    var rt = layout.markerTemplate;
+    p.push('rg', q(rt.sizeMm), q(rt.quietZoneMm));
+
+    // Decision thresholds are intentionally NOT hashed. They are reading
+    // parameters and move no mark, so tuning them must not invalidate
+    // sheets that are already printed — otherwise the first real-world
+    // calibration would void the very papers it was calibrated on.
+
+    layout.sheets.forEach(function (s) {
+      p.push('S', String(s.index), q(s.widthMm), q(s.heightMm));
+
+      s.markers.forEach(function (m) {
+        p.push(m.id, q(m.cxMm), q(m.cyMm), q(m.sizeMm));
+      });
+      s.timingMarks.forEach(function (t) {
+        p.push('t', String(t.rowIndex), q(t.cxMm), q(t.cyMm));
+      });
+
+      if (s.studentNumber) {
+        s.studentNumber.columns.forEach(function (c) {
+          c.marks.forEach(function (m) {
+            p.push('i', String(c.digitIndex), m.choice, q(m.cxMm), q(m.cyMm),
+                   q(m.widthMm), q(m.heightMm));
+          });
+        });
+      }
+
+      s.items.forEach(function (it) {
+        p.push('n', String(it.itemNo), it.partId, it.type,
+               it.multiSelect ? 'M' : 's');
+        it.marks.forEach(function (m) {
+          p.push(m.choice, q(m.cxMm), q(m.cyMm), q(m.widthMm), q(m.heightMm));
+        });
+      });
+
+      s.responseAreas.forEach(function (ra) {
+        p.push('w', String(ra.itemNo), ra.partId, ra.type,
+               q(ra.boundsMm.xMm), q(ra.boundsMm.yMm),
+               q(ra.boundsMm.widthMm), q(ra.boundsMm.heightMm));
+      });
+    });
+
+    // Sheet placement matters: the scanner locates a sheet by its markers
+    // in page space when a whole page is photographed rather than a
+    // single cut-out sheet.
+    layout.pages.forEach(function (pg) {
+      p.push('P', String(pg.index));
+      pg.slots.forEach(function (sl) {
+        p.push(String(sl.sheetIndex), q(sl.xMm), q(sl.yMm));
+      });
+    });
+
+    return ('00000000' + fnv1a32(p.join('|')).toString(16)).slice(-8);
+  }
+
+  var API = { fnv1a32: fnv1a32, layoutHash: layoutHash };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/geometry/layout.js ===== */
+/* =====================================================================
+ * EduScan PH — Sheet Layout Engine (v2)
+ * ---------------------------------------------------------------------
+ * config -> resolved layout
+ *
+ * Two nested ideas:
+ *   SHEET : one scannable unit. Its HEIGHT is computed from content, so
+ *           a 10-item quiz is a small card and a 100-item test is a full
+ *           page. Each sheet carries its own markers, QR and calibration
+ *           bar, so it is independently scannable once cut out.
+ *   PAGE  : physical paper. It tiles as many sheets as fit — several
+ *           copies of a short quiz on one sheet of paper is the single
+ *           biggest photocopy saving available to a school.
+ *
+ * Requires constants.js, itemtypes.js, hash.js.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var G = root.ESGeom;
+  if (!G || !G.MARK) throw new Error('constants.js must load before layout.js');
+
+  var EPS = 1e-6;
+
+  // Vertical space finishSheet() consumes below the last band: the
+  // calibration bar, the identity line, and 1 mm of slack. Every band
+  // already leaves a 3 mm gap beneath itself, so finishSheet must NOT
+  // add another one — doing so let a sheet overshoot the page height by
+  // exactly that gap, which silently produced unprintable sheets.
+  // 3 mm band gap + up to 11.2 mm of footer (bar, wrapped print warning,
+  // identity line) + 1 mm slack.
+  var FOOTER_RESERVE_MM = 15.0;
+
+  /* Word-wrap for text the reader actually needs — directions, the print
+   * warning, a long test title. The layout engine has no font metrics
+   * (it must run identically in Apps Script), so it estimates the average
+   * glyph as a fraction of the em and errs narrow. The renderers then
+   * shrink-to-fit any line that still overruns, so an underestimate
+   * degrades to slightly small text rather than to a clipped sentence. */
+  var GLYPH_EM = { normal: 0.55, bold: 0.58 };
+
+  function wrapText(str, widthMm, sizeMm, bold, maxLines) {
+    var per = sizeMm * (bold ? GLYPH_EM.bold : GLYPH_EM.normal);
+    var maxChars = Math.max(8, Math.floor(widthMm / per));
+    var words = String(str).split(/\s+/).filter(Boolean);
+    var lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (t.length <= maxChars) { cur = t; return; }
+      if (cur) lines.push(cur);
+      cur = w;
+    });
+    if (cur) lines.push(cur);
+    if (!lines.length) lines = [''];
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] += '…';
+    }
+    return lines;
+  }
+
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+
+  /* ---------- diagnostics ------------------------------------------- *
+   * The engine places everything itself. Where a teacher's settings
+   * cannot be honoured exactly it either adjusts and says so
+   * (`corrections`), or — when no adjustment yields a scannable sheet —
+   * refuses and says why (`blockers`). A blocker disables printing;
+   * a silently wrong sheet is far worse than a blocked one.           */
+
+  function newDiag() { return { corrections: [], blockers: [] }; }
+
+  function addCorrection(d, code, message) {
+    if (d && !d.corrections.some(function (x) { return x.code === code; })) {
+      d.corrections.push({ code: code, message: message });
+    }
+  }
+  function addBlocker(d, code, message) {
+    if (d && !d.blockers.some(function (x) { return x.code === code; })) {
+      d.blockers.push({ code: code, message: message });
+    }
+  }
+
+  /* ================= measurement helpers ============================ */
+
+  function itemBlockWidthMm(part, labels) {
+    var t = G.getType(part.type);
+    var w = G.GRID.labelWidthMm + G.GRID.labelGapMm +
+            (labels.length - 1) * G.MARK.choicePitchMm + G.MARK.widthMm;
+    if (t.family === 'fixed_write') w += G.GRID.writeInGapMm + (t.writeRuleMm || 34);
+    return w;
+  }
+
+  function writeLinePitchMm() { return 6.4; }
+  function writeItemGapMm() { return 2.6; }
+
+  function linesFor(part) {
+    var t = G.getType(part.type);
+    return Math.max(1, part.linesPerItem || t.defaultLines);
+  }
+
+  function mark(choice, cx, cy) {
+    var R = G.markRegions();
+    return {
+      choice: choice,
+      cxMm: r2(cx), cyMm: r2(cy),
+      widthMm: G.MARK.widthMm, heightMm: G.MARK.heightMm,
+      sampleWidthMm: R.sampleWidthMm, sampleHeightMm: R.sampleHeightMm,
+      whiteRingInnerHalfWMm: R.whiteRingInnerHalfWMm,
+      whiteRingInnerHalfHMm: R.whiteRingInnerHalfHMm,
+      whiteRingOuterHalfWMm: R.whiteRingOuterHalfWMm,
+      whiteRingOuterHalfHMm: R.whiteRingOuterHalfHMm
+    };
+  }
+
+  /* ================= validation ===================================== */
+
+  function validate(config) {
+    var e = [];
+    if (!config || typeof config !== 'object') return ['config must be an object'];
+    if (!config.testId) e.push('testId is required');
+    if (!Array.isArray(config.parts) || !config.parts.length) {
+      e.push('at least one part is required');
+    }
+    (config.parts || []).forEach(function (p, i) {
+      var w = 'parts[' + i + ']';
+      var t;
+      try { t = G.getType(p.type); }
+      catch (err) { e.push(w + ': ' + err.message); return; }
+      if (!(p.count >= 1 && p.count <= 100)) {
+        e.push(w + ': number of items must be 1..100');
+      }
+      if (t.editableChoices && Array.isArray(p.choices)) {
+        if (p.choices.length < t.minChoices) {
+          e.push(w + ': choose at least ' + t.minChoices + ' options');
+        }
+        if (p.choices.length > t.maxChoices) {
+          e.push(w + ': at most ' + t.maxChoices + ' options');
+        }
+      }
+    });
+    return e;
+  }
+
+  /* ================= sheet shell ==================================== */
+
+  function newSheet(index, widthMm, isFirst) {
+    return {
+      index: index, isFirst: isFirst,
+      widthMm: widthMm, heightMm: 0,
+      contentLeftMm: G.SHEET.paddingLeftMm,
+      contentRightMm: r2(widthMm - G.SHEET.paddingMm),
+      contentTopMm: G.SHEET.paddingMm,
+      markers: [], timingMarks: [], bands: [], items: [],
+      responseAreas: [], studentNumber: null, header: null,
+      footer: null, qr: null, rules: [], texts: [], boxes: []
+    };
+  }
+
+  function contentWidth(s) { return s.contentRightMm - s.contentLeftMm; }
+
+  function finishSheet(s, config, sheetCount) {
+    // Footer: calibration bar + identity line, then the sheet closes.
+    var wide = s.widthMm > (G.SHEET.widthNarrowMm + G.SHEET.widthWideMm) / 2;
+    var calLen = wide ? G.CALIBRATION.lengthWideMm : G.CALIBRATION.lengthNarrowMm;
+    var y = s.cursorYMm;   // bands already leave 3 mm below themselves
+
+    // The print-scale warning is the difference between a sheet that
+    // scans and one that does not, so it never gets truncated: if there
+    // is no room beside the bar it goes underneath, full width.
+    var barX2 = r2(s.contentLeftMm + calLen);
+    var sideRoom = r2(s.contentRightMm - barX2 - 2.5);
+    var caption = 'Must measure ' + calLen + ' mm — print at 100%, no "Fit to page"';
+    var below = sideRoom < 38;
+
+    s.footer = {
+      calibration: {
+        x1Mm: s.contentLeftMm, x2Mm: barX2,
+        yMm: r2(y + 2.0), lengthMm: calLen,
+        tickEveryMm: G.CALIBRATION.tickEveryMm,
+        tickHeightMm: G.CALIBRATION.tickHeightMm,
+        caption: caption,
+        captionXMm: below ? s.contentLeftMm : r2(barX2 + 2.5),
+        captionBaselineYMm: below ? r2(y + 5.6) : r2(y + 2.8),
+        captionMaxWMm: below ? r2(s.contentRightMm - s.contentLeftMm) : sideRoom,
+        captionSizeMm: 2.0
+      },
+      label: {
+        text: config.testId + '  ·  Sheet ' + (s.index + 1) + ' of ' + sheetCount,
+        anchorXMm: s.contentRightMm,
+        baselineYMm: r2(y + (below ? 9.4 : 6.2)),
+        sizeMm: G.TYPE.footerMm, align: 'end'
+      }
+    };
+    y += below ? 11.2 : 8.0;
+
+    s.heightMm = r2(Math.max(G.SHEET.minHeightMm, y + G.SHEET.paddingMm));
+    s.markers = G.sheetMarkerCentres(s.widthMm, s.heightMm).map(function (m) {
+      return { id: m.id, role: m.role, cxMm: r2(m.x), cyMm: r2(m.y),
+               sizeMm: G.SHEET.markerSizeMm, quietZoneMm: G.SHEET.markerQuietMm };
+    });
+    s.frame = {
+      xMm: s.markers[0].cxMm, yMm: s.markers[0].cyMm,
+      widthMm: r2(s.markers[1].cxMm - s.markers[0].cxMm),
+      heightMm: r2(s.markers[3].cyMm - s.markers[0].cyMm)
+    };
+    delete s.cursorYMm;
+    return s;
+  }
+
+  /* ================= header ========================================= */
+
+  function buildHeader(s, config, wide, diag) {
+    s.__diag = diag;
+    var h = config.header || {};
+    var sn = (config.studentInfo || {}).showStudentNumber !== false;
+    var qrSize = wide ? G.QR.sizeWideMm : G.QR.sizeNarrowMm;
+    var y = s.contentTopMm;
+
+    // On a narrow sheet a top-right QR leaves only ~41 mm for the header
+    // text, which truncates the institution name. Park it beside the
+    // student-number grid instead — there is always free width there —
+    // so the header can use the full content width.
+    var qrTopRight = wide || !sn || !s.isFirst;
+
+    s.qr = {
+      xMm: r2(s.contentRightMm - qrSize), yMm: y, sizeMm: qrSize,
+      quietZoneMm: G.QR.quietZoneMm, payload: null
+    };
+    var textRight = qrTopRight ? r2(s.qr.xMm - 3.0) : s.contentRightMm;
+    var textW = r2(textRight - s.contentLeftMm);
+
+    if (!s.isFirst) {
+      s.texts.push({ text: (h.title || 'Answer Sheet') + ' — continued',
+        xMm: s.contentLeftMm, baselineYMm: r2(y + G.TYPE.deptMm),
+        sizeMm: G.TYPE.deptMm, bold: true, maxWidthMm: textW });
+      y += G.TYPE.deptMm + 2.0;
+      y = studentLines(s, y, wide, true);
+      s.cursorYMm = y + 1.5;
+      return;
+    }
+
+    /* --- institution block --- */
+    if (h.title) {
+      wrapText(h.title, textW, G.TYPE.titleMm, true, 2).forEach(function (ln, i) {
+        s.texts.push({ text: ln, xMm: s.contentLeftMm,
+          baselineYMm: r2(y + G.TYPE.titleMm + i * (G.TYPE.titleMm + 1.0)),
+          sizeMm: G.TYPE.titleMm, bold: true, maxWidthMm: textW });
+        if (i > 0) y += G.TYPE.titleMm + 1.0;
+      });
+      y += G.TYPE.titleMm + 1.8;
+    }
+    s.texts.push({ text: G.BRAND.institution, xMm: s.contentLeftMm,
+      baselineYMm: r2(y + G.TYPE.schoolMm), sizeMm: G.TYPE.schoolMm,
+      bold: true, maxWidthMm: textW });
+    y += G.TYPE.schoolMm + 1.3;
+
+    if (h.department) {
+      s.texts.push({ text: h.department, xMm: s.contentLeftMm,
+        baselineYMm: r2(y + G.TYPE.deptMm), sizeMm: G.TYPE.deptMm,
+        maxWidthMm: textW });
+      y += G.TYPE.deptMm + 1.3;
+    }
+
+    var meta = [h.gradeLevel, h.subject].filter(Boolean).join('   ·   ');
+    if (meta) {
+      s.texts.push({ text: meta, xMm: s.contentLeftMm,
+        baselineYMm: r2(y + G.TYPE.metaMm), sizeMm: G.TYPE.metaMm,
+        maxWidthMm: textW });
+      y += G.TYPE.metaMm + 1.6;
+    }
+
+    if (qrTopRight) y = Math.max(y, s.qr.yMm + qrSize);
+    y += 2.0;
+    s.rules.push({ x1Mm: s.contentLeftMm, x2Mm: s.contentRightMm,
+      yMm: r2(y), strokeMm: 0.5 });
+    y += 3.2;
+
+    y = studentLines(s, y, wide, false);
+
+    /* --- student number grid + instructions --- */
+    if (!qrTopRight) s.qr.yMm = r2(y);   // sits beside the grid
+    var gridW = sn ? (G.IDGRID.labelWidthMm + G.IDGRID.labelGapMm +
+      (G.IDGRID.digits - 1) * G.IDGRID.colPitchMm + G.IDGRID.boxWidthMm) : 0;
+    var insLines = splitInstructions(config.instructions);
+    var sideBySide = wide && sn && insLines.length &&
+                     contentWidth(s) - gridW - 6 >= 60;
+
+    var yGrid = y, yIns = y;
+    if (sn) yGrid = buildStudentNumber(s, y, s.contentLeftMm);
+    if (insLines.length) {
+      var ix = sideBySide ? r2(s.contentLeftMm + gridW + 6) : s.contentLeftMm;
+      var iw = sideBySide ? r2(s.contentRightMm - ix) : contentWidth(s);
+      var iy = sideBySide ? y : (sn ? yGrid + 2.5 : y);
+      yIns = buildInstructions(s, iy, ix, iw, insLines);
+    }
+    s.cursorYMm = Math.max(yGrid, yIns) + 3.0;
+  }
+
+  /* How far right a row may run at this height. On a continuation sheet
+   * the QR sits top-right level with the name and section lines, and a
+   * rule drawn to the full content width runs straight underneath it. */
+  function rightEdgeAt(s, yTop, yBottom) {
+    if (!s.qr) return s.contentRightMm;
+    var q1 = s.qr.yMm - 1.0, q2 = s.qr.yMm + s.qr.sizeMm + 1.0;
+    if (yBottom < q1 || yTop > q2) return s.contentRightMm;
+    return r2(s.qr.xMm - 3.0);
+  }
+
+  function studentLines(s, y, wide, compact) {
+    var lab = G.TYPE.fieldLabelMm;
+    function field(label, x1, x2, labelY, ruleY) {
+      s.texts.push({ text: label, xMm: x1, baselineYMm: r2(labelY),
+        sizeMm: lab, maxWidthMm: r2(x2 - x1) });
+      s.rules.push({ x1Mm: x1, x2Mm: x2, yMm: r2(ruleY), strokeMm: 0.4 });
+    }
+
+    // Each row is measured on its own, so only the rows that actually sit
+    // beside the QR are shortened; the rest keep the full width.
+    var labelY = y + lab, ruleY = y + lab + 4.6;
+    var right = rightEdgeAt(s, y, ruleY);
+    field('NAME (Last Name, First Name, M.I.)', s.contentLeftMm, right, labelY, ruleY);
+    y += lab + 6.4;
+
+    labelY = y + lab; ruleY = y + lab + 4.6;
+    right = rightEdgeAt(s, y, ruleY);
+    var mid = r2(s.contentLeftMm + (right - s.contentLeftMm) * 0.55);
+    field('SECTION', s.contentLeftMm, r2(mid - 4), labelY, ruleY);
+    field('DATE', mid, right, labelY, ruleY);
+    y += lab + 6.4;
+    return compact ? y : y + 1.0;
+  }
+
+  function buildStudentNumber(s, y, x) {
+    s.texts.push({ text: 'STUDENT NUMBER', xMm: x,
+      baselineYMm: r2(y + G.TYPE.idLabelMm), sizeMm: G.TYPE.idLabelMm, bold: true });
+    y += G.TYPE.idLabelMm + 1.6;
+
+    var firstCx = x + G.IDGRID.labelWidthMm + G.IDGRID.labelGapMm +
+                  G.IDGRID.boxWidthMm / 2;
+    var cols = [];
+    var boxTop = y;
+    for (var k = 0; k < G.IDGRID.digits; k++) {
+      var cx = firstCx + k * G.IDGRID.colPitchMm;
+      s.boxes.push({ kind: 'writebox',
+        xMm: r2(cx - G.IDGRID.writeBoxWidthMm / 2), yMm: r2(boxTop),
+        wMm: G.IDGRID.writeBoxWidthMm, hMm: G.IDGRID.writeBoxHeightMm,
+        strokeMm: 0.4 });
+      cols.push({ digitIndex: k, cxMm: r2(cx), marks: [] });
+    }
+    y += G.IDGRID.writeBoxHeightMm + 2.0;
+
+    var firstCy = y + G.IDGRID.boxHeightMm / 2;
+    for (var v = 0; v <= 9; v++) {
+      var cy = firstCy + v * G.IDGRID.rowPitchMm;
+      s.texts.push({ text: String(v),
+        xMm: r2(x + G.IDGRID.labelWidthMm), baselineYMm: r2(cy + 0.9),
+        sizeMm: G.TYPE.idLabelMm, align: 'end' });
+      for (var c = 0; c < cols.length; c++) {
+        var m = mark(String(v), cols[c].cxMm, cy);
+        m.widthMm = G.IDGRID.boxWidthMm; m.heightMm = G.IDGRID.boxHeightMm;
+        m.sampleWidthMm = r3(G.IDGRID.boxWidthMm * 0.56);
+        m.sampleHeightMm = r3(G.IDGRID.boxHeightMm * 0.64);
+        cols[c].marks.push(m);
+      }
+    }
+    y += 10 * G.IDGRID.rowPitchMm;
+
+    s.studentNumber = {
+      digits: G.IDGRID.digits, columns: cols,
+      boundsMm: { leftMm: r2(x), topMm: r2(boxTop), rightMm: r2(firstCx +
+        (G.IDGRID.digits - 1) * G.IDGRID.colPitchMm + G.IDGRID.boxWidthMm / 2),
+        bottomMm: r2(y) }
+    };
+    return y;
+  }
+
+  function splitInstructions(text) {
+    if (!text) return [];
+    return String(text).split(/\r?\n/)
+      .map(function (l) { return l.trim(); })
+      .filter(function (l) { return l.length > 0; })
+      .slice(0, 10);
+  }
+
+  function buildInstructions(s, y, x, w, lines) {
+    var lh = 3.9, pad = 2.2, tw = r2(w - pad * 2);
+
+    // Directions are the one thing on the sheet a student must be able
+    // to read in full, so they wrap rather than truncate. Each authored
+    // line keeps its own bullet; overflow continues on the next row.
+    // Hanging indent via an x-offset, not leading spaces: SVG collapses
+    // whitespace by default and PDF text placement ignores it entirely.
+    var bulletIndent = 2.6;
+    var flat = [];
+    lines.forEach(function (ln) {
+      wrapText(ln, tw - bulletIndent, G.TYPE.instructionMm, false, 4)
+        .forEach(function (w2, i) {
+          flat.push({ text: i === 0 ? '• ' + w2 : w2,
+                      dx: i === 0 ? 0 : bulletIndent });
+        });
+    });
+    if (flat.length > 14) {
+      flat = flat.slice(0, 14);
+      addCorrection(s.__diag, 'directions_shortened',
+        'The directions were shortened to fit the sheet. Keep them to about ' +
+        'four short lines so students can read them.');
+    }
+
+    var h = pad + G.TYPE.instructionMm + 1.6 + flat.length * lh + pad;
+    s.boxes.push({ kind: 'instructions', xMm: r2(x), yMm: r2(y),
+      wMm: r2(w), hMm: r2(h), strokeMm: 0.4 });
+    s.texts.push({ text: 'DIRECTIONS', xMm: r2(x + pad),
+      baselineYMm: r2(y + pad + G.TYPE.instructionMm),
+      sizeMm: G.TYPE.instructionMm, bold: true });
+    flat.forEach(function (ln, i) {
+      s.texts.push({ text: ln.text, xMm: r2(x + pad + ln.dx),
+        baselineYMm: r2(y + pad + G.TYPE.instructionMm + 1.6 + (i + 1) * lh - 1),
+        sizeMm: G.TYPE.instructionMm, maxWidthMm: tw });
+    });
+    return y + h;
+  }
+
+  /* ================= part placement ================================= */
+
+  function placeSelectionPart(ctx, part, labels) {
+    var blockW = itemBlockWidthMm(part, labels);
+    var t = G.getType(part.type);
+    var remaining = part.count, itemNo = 1, bandNo = 0, stalled = 0;
+
+    while (remaining > 0) {
+      var s = ctx.sheet;
+      var cw = contentWidth(s);
+      var cols = Math.max(1, Math.floor((cw + G.GRID.gutterMm) /
+                                        (blockW + G.GRID.gutterMm)));
+      var avail = ctx.maxContentBottomMm - s.cursorYMm;
+      var rowsAvail = Math.floor((avail - G.GRID.headerBandMm) / G.MARK.rowPitchMm);
+
+      // A fresh sheet that still cannot fit a single row means no amount
+      // of paper will help — bail out instead of looping forever.
+      if (rowsAvail < 1) {
+        if (!s.bands.length && !s.items.length && !s.responseAreas.length) stalled++;
+        if (stalled >= 2) {
+          addBlocker(ctx.diag, 'no_room_for_items',
+            'There is no room left for "' + (part.title || t.name) +
+            '". Shorten the directions, turn off the Student Number grid, ' +
+            'or use a larger paper size.');
+          return;
+        }
+        ctx.newSheet();
+        continue;
+      }
+      stalled = 0;
+
+      var rows = Math.min(rowsAvail, Math.ceil(remaining / cols));
+      var take = Math.min(remaining, rows * cols);
+      var bandTop = s.cursorYMm;
+      var rowsTop = bandTop + G.GRID.headerBandMm;
+
+      var band = {
+        partId: part.id, bandIndex: bandNo,
+        title: (part.label ? part.label + '. ' : '') + (part.title || t.name) +
+               (bandNo > 0 ? ' (cont.)' : ''),
+        titleBaselineYMm: r2(bandTop + G.TYPE.partTitleMm),
+        titleMaxWidthMm: r2(cw), titleSizeMm: G.TYPE.partTitleMm,
+        topMm: r2(bandTop), rowsTopMm: r2(rowsTop), rows: rows, columns: cols,
+        rowPitchMm: G.MARK.rowPitchMm, columnHeaders: []
+      };
+
+      for (var c = 0; c < cols; c++) {
+        var colX = s.contentLeftMm + c * (blockW + G.GRID.gutterMm);
+        var firstCx = colX + G.GRID.labelWidthMm + G.GRID.labelGapMm +
+                      G.MARK.widthMm / 2;
+        band.columnHeaders.push({
+          xMm: r2(colX), blockWidthMm: r2(blockW),
+          labels: labels.map(function (ch, j) {
+            return { text: ch, cxMm: r2(firstCx + j * G.MARK.choicePitchMm),
+              baselineYMm: r2(rowsTop - 1.4), sizeMm: G.TYPE.choiceLabelMm };
+          })
+        });
+
+        for (var rr = 0; rr < rows; rr++) {
+          var idx = c * rows + rr;
+          if (idx >= take) break;
+          var cy = rowsTop + G.MARK.rowPitchMm * (rr + 0.5);
+          var marks = labels.map(function (ch, j) {
+            return mark(ch, firstCx + j * G.MARK.choicePitchMm, cy);
+          });
+          var item = {
+            itemNo: ctx.nextItemNo + idx, partId: part.id, type: part.type,
+            multiSelect: !!t.multiSelect,
+            sheetIndex: s.index, columnIndex: c, rowIndex: rr,
+            label: { text: String(ctx.nextItemNo + idx),
+              anchorXMm: r2(colX + G.GRID.labelWidthMm), anchorYMm: r2(cy),
+              sizeMm: G.TYPE.itemNoMm, align: 'end' },
+            marks: marks
+          };
+          if (t.family === 'fixed_write') {
+            var lastCx = firstCx + G.MARK.choicePitchMm * (labels.length - 1);
+            item.writeIn = {
+              x1Mm: r2(lastCx + G.MARK.widthMm / 2 + G.GRID.writeInGapMm),
+              x2Mm: r2(colX + blockW), yMm: r2(cy + G.MARK.heightMm / 2)
+            };
+          }
+          s.items.push(item);
+          if (rr > (s.__maxRow || -1)) s.__maxRow = rr;
+        }
+      }
+
+      s.bands.push(band);
+      addTimingMarks(s, rowsTop, rows, G.MARK.rowPitchMm);
+      s.cursorYMm = rowsTop + rows * G.MARK.rowPitchMm + 3.0;
+      ctx.nextItemNo += take;
+      remaining -= take;
+      bandNo++;
+      itemNo += take;
+    }
+  }
+
+  function placeSupplyPart(ctx, part) {
+    var t = G.getType(part.type);
+    var lines = linesFor(part);
+    var lp = writeLinePitchMm(), gap = writeItemGapMm();
+    var itemH = lines * lp + gap;
+    var remaining = part.count, bandNo = 0, stalled = 0;
+
+    while (remaining > 0) {
+      var s = ctx.sheet;
+      var cw = contentWidth(s);
+      var cols = Math.max(1, Math.min(t.columns,
+        Math.floor((cw + G.GRID.gutterMm) / (52 + G.GRID.gutterMm))));
+      var colW = (cw - G.GRID.gutterMm * (cols - 1)) / cols;
+      var avail = ctx.maxContentBottomMm - s.cursorYMm;
+      var rowsAvail = Math.floor((avail - G.GRID.headerBandMm) / itemH);
+
+      // One written answer cannot be split across sheets, so if a fresh
+      // sheet still cannot hold it, the line count is simply too large.
+      if (rowsAvail < 1) {
+        if (!s.bands.length && !s.items.length && !s.responseAreas.length) stalled++;
+        if (stalled >= 2) {
+          addBlocker(ctx.diag, 'item_too_tall',
+            '"' + (part.title || t.name) + '" asks for ' + lines +
+            ' ruled lines per item, which is taller than one sheet. ' +
+            'Reduce the lines per item or use a larger paper size.');
+          return;
+        }
+        ctx.newSheet();
+        continue;
+      }
+      stalled = 0;
+
+      var rows = Math.min(rowsAvail, Math.ceil(remaining / cols));
+      var take = Math.min(remaining, rows * cols);
+      var bandTop = s.cursorYMm;
+      var rowsTop = bandTop + G.GRID.headerBandMm;
+
+      s.bands.push({
+        partId: part.id, bandIndex: bandNo,
+        title: (part.label ? part.label + '. ' : '') + (part.title || t.name) +
+               (bandNo > 0 ? ' (cont.)' : ''),
+        titleBaselineYMm: r2(bandTop + G.TYPE.partTitleMm),
+        titleMaxWidthMm: r2(cw), titleSizeMm: G.TYPE.partTitleMm,
+        topMm: r2(bandTop), rowsTopMm: r2(rowsTop), rows: rows, columns: cols,
+        rowPitchMm: r2(itemH), columnHeaders: []
+      });
+
+      for (var c = 0; c < cols; c++) {
+        var colX = s.contentLeftMm + c * (colW + G.GRID.gutterMm);
+        for (var rr = 0; rr < rows; rr++) {
+          var idx = c * rows + rr;
+          if (idx >= take) break;
+          var top = rowsTop + rr * itemH;
+          var ruled = [];
+          for (var L = 0; L < lines; L++) {
+            ruled.push({
+              x1Mm: r2(colX + (L === 0 ? G.GRID.labelWidthMm + G.GRID.labelGapMm : 0)),
+              x2Mm: r2(colX + colW), yMm: r2(top + (L + 1) * lp - 1.6)
+            });
+          }
+          s.responseAreas.push({
+            itemNo: ctx.nextItemNo + idx, partId: part.id, type: part.type,
+            grading: t.grading, sheetIndex: s.index,
+            label: { text: String(ctx.nextItemNo + idx) + '.',
+              anchorXMm: r2(colX + G.GRID.labelWidthMm),
+              anchorYMm: r2(top + lp - 1.6), sizeMm: G.TYPE.itemNoMm, align: 'end' },
+            boundsMm: { xMm: r2(colX), yMm: r2(top), widthMm: r2(colW),
+              heightMm: r2(lines * lp) },
+            lines: ruled
+          });
+        }
+      }
+
+      s.cursorYMm = rowsTop + rows * itemH + 3.0;
+      ctx.nextItemNo += take;
+      remaining -= take;
+      bandNo++;
+    }
+  }
+
+  function addTimingMarks(s, rowsTop, rows, pitch) {
+    for (var i = 0; i < rows; i++) {
+      s.timingMarks.push({
+        rowIndex: s.timingMarks.length,
+        xMm: G.SHEET.timingRailXMm,
+        cxMm: r2(G.SHEET.timingRailXMm + G.SHEET.timingRailWidthMm / 2),
+        cyMm: r2(rowsTop + pitch * (i + 0.5)),
+        widthMm: G.SHEET.timingRailWidthMm, heightMm: G.SHEET.timingRailHeightMm
+      });
+    }
+  }
+
+  /* ================= sheet flow ===================================== */
+
+  function flowSheets(config, widthMm, paper) {
+    var wide = widthMm > (G.SHEET.widthNarrowMm + G.SHEET.widthWideMm) / 2;
+    var usableH = paper.heightMm - 2 * G.PAGE.marginMm;
+    var sheets = [];
+    var diag = newDiag();
+    var ctx = {
+      sheet: null, nextItemNo: 1, diag: diag,
+      maxContentBottomMm: usableH - G.SHEET.paddingMm - FOOTER_RESERVE_MM,
+      newSheet: function () {
+        var s = newSheet(sheets.length, widthMm, sheets.length === 0);
+        sheets.push(s); this.sheet = s;
+        buildHeader(s, config, wide, diag);
+        return s;
+      }
+    };
+    ctx.newSheet();
+
+    config.parts.forEach(function (part) {
+      var labels = G.resolveLabels(part);
+      if (G.isSupplyType(part.type)) placeSupplyPart(ctx, part);
+      else placeSelectionPart(ctx, part, labels);
+    });
+
+    sheets.forEach(function (s) { finishSheet(s, config, sheets.length); });
+
+    if (sheets.length > 1) {
+      addCorrection(diag, 'split_sheets',
+        'The test needs ' + sheets.length + ' sheets per student — it does not ' +
+        'fit on one. Each sheet is scanned separately.');
+    }
+    return { sheets: sheets, totalItems: ctx.nextItemNo - 1, diag: diag };
+  }
+
+  /* ================= page tiling ==================================== */
+
+  function tilePages(sheets, paper, sheetW, allowCopies) {
+    var usableW = paper.widthMm - 2 * G.PAGE.marginMm;
+    var usableH = paper.heightMm - 2 * G.PAGE.marginMm;
+    var perRow = Math.max(1, Math.floor((usableW + G.PAGE.gutterMm) /
+                                        (sheetW + G.PAGE.gutterMm)));
+
+    // Only a single-sheet design may be repeated N-up; a multi-sheet
+    // design must stay in reading order or a student gets sheet 2 twice.
+    var seq = [];
+    if (sheets.length === 1 && allowCopies) {
+      var h = sheets[0].heightMm;
+      var perCol = Math.max(1, Math.floor((usableH + G.PAGE.gutterMm) /
+                                          (h + G.PAGE.gutterMm)));
+      for (var i = 0; i < perRow * perCol; i++) seq.push(0);
+    } else {
+      sheets.forEach(function (s, i) { seq.push(i); });
+    }
+
+    var pages = [], cur = null, x = 0, y = 0, rowH = 0;
+    function newPage() {
+      cur = { index: pages.length, slots: [] };
+      pages.push(cur);
+      x = G.PAGE.marginMm; y = G.PAGE.marginMm; rowH = 0;
+    }
+    newPage();
+
+    seq.forEach(function (si) {
+      var s = sheets[si];
+      if (x + s.widthMm > G.PAGE.marginMm + usableW + EPS) {
+        x = G.PAGE.marginMm; y += rowH + G.PAGE.gutterMm; rowH = 0;
+      }
+      // Only break to a new page if this one already holds something;
+      // otherwise an over-tall first sheet leaves a blank page behind.
+      if (cur.slots.length && y + s.heightMm > G.PAGE.marginMm + usableH + EPS) {
+        newPage();
+      }
+      cur.slots.push({ sheetIndex: si, xMm: r2(x), yMm: r2(y) });
+      x += s.widthMm + G.PAGE.gutterMm;
+      rowH = Math.max(rowH, s.heightMm);
+    });
+
+    return { pages: pages, sheetsPerRow: perRow };
+  }
+
+  /* ================= width choice ==================================== */
+
+  function scoreWidth(config, widthMm, paper, allowCopies) {
+    var f = flowSheets(config, widthMm, paper);
+    var t = tilePages(f.sheets, paper, widthMm, allowCopies);
+    var copies = (f.sheets.length === 1)
+      ? t.pages[0].slots.length : 1;
+    return {
+      widthMm: widthMm, flow: f, tile: t,
+      sheetsPerStudent: f.sheets.length,
+      copiesPerPage: copies,
+      pagesPerStudent: f.sheets.length === 1
+        ? 1 / Math.max(1, copies)
+        : t.pages.length
+    };
+  }
+
+  /* ================= integrity ======================================= */
+
+  /* Geometric elements only. Text is shrink-to-fit and has no reliable
+   * width without font metrics, so including it here would risk a false
+   * blocker — worse than the miss it would catch. */
+  function checkSheetIntegrity(s, diag) {
+    var boxes = [];
+    function add(x1, y1, x2, y2, what) {
+      boxes.push({ x1: x1, y1: y1, x2: x2, y2: y2, what: what });
+    }
+
+    s.rules.forEach(function (r) {
+      add(r.x1Mm, r.yMm - 0.4, r.x2Mm, r.yMm + 0.4, 'a ruled line');
+    });
+    s.boxes.forEach(function (b) {
+      add(b.xMm, b.yMm, b.xMm + b.wMm, b.yMm + b.hMm, 'a box');
+    });
+    s.items.forEach(function (it) {
+      it.marks.forEach(function (m) {
+        add(m.cxMm - m.widthMm / 2, m.cyMm - m.heightMm / 2,
+            m.cxMm + m.widthMm / 2, m.cyMm + m.heightMm / 2, 'a shading box');
+      });
+      if (it.writeIn) {
+        add(it.writeIn.x1Mm, it.writeIn.yMm - 0.4,
+            it.writeIn.x2Mm, it.writeIn.yMm + 0.4, 'a correction line');
+      }
+    });
+    if (s.studentNumber) {
+      s.studentNumber.columns.forEach(function (c) {
+        c.marks.forEach(function (m) {
+          add(m.cxMm - m.widthMm / 2, m.cyMm - m.heightMm / 2,
+              m.cxMm + m.widthMm / 2, m.cyMm + m.heightMm / 2, 'a student-number box');
+        });
+      });
+    }
+    s.responseAreas.forEach(function (ra) {
+      ra.lines.forEach(function (l) {
+        add(l.x1Mm, l.yMm - 0.4, l.x2Mm, l.yMm + 0.4, 'an answer line');
+      });
+    });
+
+    function overlaps(b, z) {
+      return b.x1 < z.x2 - EPS && b.x2 > z.x1 + EPS &&
+             b.y1 < z.y2 - EPS && b.y2 > z.y1 + EPS;
+    }
+
+    var hits = [];
+    if (s.qr) {
+      var q = { x1: s.qr.xMm - s.qr.quietZoneMm, y1: s.qr.yMm - s.qr.quietZoneMm,
+                x2: s.qr.xMm + s.qr.sizeMm + s.qr.quietZoneMm,
+                y2: s.qr.yMm + s.qr.sizeMm + s.qr.quietZoneMm };
+      boxes.forEach(function (b) { if (overlaps(b, q)) hits.push(b.what + ' over the QR code'); });
+    }
+    s.markers.forEach(function (m) {
+      var h = m.sizeMm / 2 + m.quietZoneMm;
+      var z = { x1: m.cxMm - h, y1: m.cyMm - h, x2: m.cxMm + h, y2: m.cyMm + h };
+      boxes.forEach(function (b) {
+        if (overlaps(b, z)) hits.push(b.what + ' over the ' + m.id + ' corner marker');
+      });
+    });
+
+    if (hits.length) {
+      addBlocker(diag, 'overlap',
+        'Sheet ' + (s.index + 1) + ' has ' + hits.length + ' item(s) printed over ' +
+        'the alignment marks (' + hits[0] + '). The scanner would not read this ' +
+        'sheet. Please report this — it is a fault in the generator, not in your settings.');
+    }
+  }
+
+  /* ================= main ============================================ */
+
+  function buildLayout(config) {
+    var errors = validate(config);
+    if (errors.length) {
+      throw new Error('Cannot build the answer sheet:\n  • ' + errors.join('\n  • '));
+    }
+
+    var paper = G.PAPER[config.paper || 'A4'] || G.PAPER.A4;
+    var allowCopies = config.copiesPerPage !== 1;
+    var choice;
+
+    // Long-form written answers need a usable writing line. A narrow
+    // sheet leaves only ~64 mm, which is not enough to write an essay on.
+    var needsWide = config.parts.some(function (p) {
+      return G.isSupplyType(p.type) && linesFor(p) >= 3;
+    });
+
+    if (config.sheetWidth === 'narrow' || config.sheetWidth === 'wide') {
+      choice = scoreWidth(config,
+        config.sheetWidth === 'narrow' ? G.SHEET.widthNarrowMm : G.SHEET.widthWideMm,
+        paper, allowCopies);
+    } else if (needsWide) {
+      choice = scoreWidth(config, G.SHEET.widthWideMm, paper, allowCopies);
+      addCorrection(choice.flow.diag, 'forced_wide_supply',
+        'Switched to the wide sheet: written answers need a full-width ' +
+        'line to be usable.');
+    } else {
+      var n = scoreWidth(config, G.SHEET.widthNarrowMm, paper, allowCopies);
+      var w = scoreWidth(config, G.SHEET.widthWideMm, paper, allowCopies);
+      // Rank by paper per student, then by how many pieces the student
+      // has to handle — three small cards is worse than two full ones
+      // even at equal paper cost. Narrow breaks a remaining tie: less
+      // toner, and two students share a page.
+      choice = (w.pagesPerStudent < n.pagesPerStudent - EPS) ||
+               (Math.abs(w.pagesPerStudent - n.pagesPerStudent) < EPS &&
+                w.sheetsPerStudent < n.sheetsPerStudent) ? w : n;
+      if (choice === w) {
+        addCorrection(choice.flow.diag, 'auto_wide',
+          'Chose the wide sheet: this test needs less paper that way.');
+      }
+    }
+
+    var sheets = choice.flow.sheets;
+    var layout = {
+      specVersion: G.SPEC_VERSION,
+      generatedAt: new Date().toISOString(),
+      testId: config.testId,
+      sheetVersion: config.sheetVersion || 1,
+      paper: { id: paper.id, label: paper.label,
+               widthMm: paper.widthMm, heightMm: paper.heightMm,
+               marginMm: G.PAGE.marginMm, gutterMm: G.PAGE.gutterMm },
+      sheetWidthMm: choice.widthMm,
+      sheetVariant: choice.widthMm > 140 ? 'wide' : 'narrow',
+      meta: {
+        title: (config.header || {}).title || null,
+        institution: G.BRAND.institution,
+        department: (config.header || {}).department || null,
+        gradeLevel: (config.header || {}).gradeLevel || null,
+        subject: (config.header || {}).subject || null
+      },
+      markTemplate: {
+        widthMm: G.MARK.widthMm, heightMm: G.MARK.heightMm,
+        strokeMm: G.MARK.strokeMm, rowPitchMm: G.MARK.rowPitchMm,
+        choicePitchMm: G.MARK.choicePitchMm, regions: G.markRegions()
+      },
+      markerTemplate: {
+        sizeMm: G.SHEET.markerSizeMm, quietZoneMm: G.SHEET.markerQuietMm,
+        minFillRatio: G.SHEET.marker.minFillRatio,
+        maxAspectSkew: G.SHEET.marker.maxAspectSkew,
+        searchRadiusMm: G.SHEET.marker.searchRadiusMm
+      },
+      decision: G.DECISION,
+      tolerances: G.TOLERANCES,
+      parts: config.parts.map(function (p) {
+        var t = G.getType(p.type);
+        return { id: p.id, label: p.label || null, title: p.title || t.name,
+                 type: p.type, typeName: t.name, group: t.group,
+                 count: p.count, labels: G.resolveLabels(p),
+                 linesPerItem: t.family === 'write' ? linesFor(p) : null };
+      }),
+      totalItems: choice.flow.totalItems,
+      sheets: sheets,
+      pages: choice.tile.pages,
+      stats: {
+        sheetsPerStudent: sheets.length,
+        copiesPerPage: choice.copiesPerPage,
+        sheetHeightMm: sheets[0].heightMm,
+        pageFillPct: r2(100 * sheets.reduce(function (a, s) {
+          return a + s.widthMm * s.heightMm; }, 0) /
+          ((paper.widthMm - 2 * G.PAGE.marginMm) *
+           (paper.heightMm - 2 * G.PAGE.marginMm)))
+      },
+      diagnostics: choice.flow.diag,
+      layoutHash: null
+    };
+
+    // Integrity check: nothing printed may run under the QR or into a
+    // marker quiet zone. Both make a sheet unscannable while still
+    // looking plausible, so they are caught here rather than left to the
+    // eye — the header rules once ran straight under the QR on every
+    // continuation sheet, and the preview looked fine.
+    sheets.forEach(function (s) { checkSheetIntegrity(s, layout.diagnostics); });
+
+    // Last line of defence: if any sheet still exceeds the printable
+    // area, block rather than hand the teacher a sheet that prints clipped.
+    var maxW = paper.widthMm - 2 * G.PAGE.marginMm;
+    var maxH = paper.heightMm - 2 * G.PAGE.marginMm;
+    sheets.forEach(function (s) {
+      if (s.heightMm > maxH + EPS || s.widthMm > maxW + EPS) {
+        addBlocker(layout.diagnostics, 'sheet_exceeds_paper',
+          'The sheet does not fit on ' + paper.label + '. Use a larger paper ' +
+          'size, shorten the directions, or split the test into fewer items.');
+      }
+    });
+
+    layout.layoutHash = G.layoutHash(layout);
+    sheets.forEach(function (s) {
+      s.qr.payload = ['ES2', config.testId, layout.sheetVersion,
+                      s.index, layout.layoutHash].join('|');
+    });
+    return layout;
+  }
+
+  var API = {
+    buildLayout: buildLayout, validate: validate,
+    itemBlockWidthMm: itemBlockWidthMm
+  };
+
+  root.ESGeom = root.ESGeom || {};
+  for (var k in API) if (API.hasOwnProperty(k)) root.ESGeom[k] = API[k];
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* ===== inlined: src/render/render.js ===== */
+/* =====================================================================
+ * EduScan PH — Sheet Renderer
+ * ---------------------------------------------------------------------
+ * ONE draw list, TWO adapters (SVG for the live preview, PDF for the
+ * download). Writing the sheet twice would guarantee the preview and the
+ * printed page drift apart, and a printed sheet that does not match the
+ * geometry the scanner expects is unreadable.
+ *
+ * Everything is pure black on white with thick strokes: these sheets get
+ * photocopied, and a photocopier destroys grey.
+ * ===================================================================== */
+
+(function (root) {
+  'use strict';
+
+  var G = root.ESGeom;
+  var BLACK = '#000000';
+
+  /* ================= draw list ====================================== */
+
+  function rect(x, y, w, h, o) {
+    o = o || {};
+    return { t: 'rect', x: x, y: y, w: w, h: h,
+      fill: o.fill || null, stroke: o.stroke || null,
+      sw: o.sw || 0, r: o.r || 0, dash: o.dash || null };
+  }
+  function line(x1, y1, x2, y2, sw) {
+    return { t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, sw: sw || 0.3 };
+  }
+  function txt(str, x, y, size, o) {
+    o = o || {};
+    return { t: 'text', str: String(str), x: x, y: y, size: size,
+      bold: !!o.bold, align: o.align || 'start',
+      maxW: o.maxW || null, minSize: o.minSize || 1.7 };
+  }
+
+  /** Draw ops for one physical page, in PAGE-space millimetres. */
+  function buildDrawList(layout, pageIndex, opts) {
+    opts = opts || {};
+    var page = layout.pages[pageIndex];
+    var ops = [];
+
+    page.slots.forEach(function (slot) {
+      var s = layout.sheets[slot.sheetIndex];
+      var ox = slot.xMm, oy = slot.yMm;
+      drawSheet(ops, layout, s, ox, oy, opts);
+    });
+
+    return ops;
+  }
+
+  function drawSheet(ops, layout, s, ox, oy, opts) {
+    var mv = function (x) { return x + ox; }, mh = function (y) { return y + oy; };
+
+    /* cut guide — dashed so it is never mistaken for content */
+    ops.push(rect(ox, oy, s.widthMm, s.heightMm,
+      { stroke: BLACK, sw: 0.22, dash: [2, 1.6] }));
+
+    /* registration markers: solid squares */
+    s.markers.forEach(function (m) {
+      ops.push(rect(mv(m.cxMm - m.sizeMm / 2), mh(m.cyMm - m.sizeMm / 2),
+        m.sizeMm, m.sizeMm, { fill: BLACK }));
+    });
+
+    /* timing rail */
+    s.timingMarks.forEach(function (t) {
+      ops.push(rect(mv(t.xMm), mh(t.cyMm - t.heightMm / 2),
+        t.widthMm, t.heightMm, { fill: BLACK }));
+    });
+
+    /* QR */
+    if (s.qr) drawQR(ops, s.qr, mv(s.qr.xMm), mh(s.qr.yMm));
+
+    /* header text, rules, boxes */
+    s.texts.forEach(function (t) {
+      ops.push(txt(t.text, mv(t.xMm), mh(t.baselineYMm), t.sizeMm,
+        { bold: t.bold, align: t.align, maxW: t.maxWidthMm }));
+    });
+    s.rules.forEach(function (r) {
+      ops.push(line(mv(r.x1Mm), mh(r.yMm), mv(r.x2Mm), mh(r.yMm), r.strokeMm));
+    });
+    s.boxes.forEach(function (b) {
+      ops.push(rect(mv(b.xMm), mh(b.yMm), b.wMm, b.hMm,
+        { stroke: BLACK, sw: b.strokeMm, r: 0.3 }));
+    });
+
+    /* student number marks */
+    if (s.studentNumber) {
+      s.studentNumber.columns.forEach(function (c) {
+        c.marks.forEach(function (m) { drawMark(ops, m, mv, mh, G.IDGRID.strokeMm); });
+      });
+    }
+
+    /* part bands */
+    s.bands.forEach(function (b) {
+      if (b.title) {
+        ops.push(txt(b.title, mv(s.contentLeftMm), mh(b.titleBaselineYMm),
+          b.titleSizeMm, { bold: true, maxW: b.titleMaxWidthMm }));
+      }
+      b.columnHeaders.forEach(function (ch) {
+        ch.labels.forEach(function (l) {
+          ops.push(txt(l.text, mv(l.cxMm), mh(l.baselineYMm), l.sizeMm,
+            { align: 'middle', bold: true }));
+        });
+      });
+    });
+
+    /* items */
+    s.items.forEach(function (it) {
+      ops.push(txt(it.label.text, mv(it.label.anchorXMm),
+        mh(it.label.anchorYMm + it.label.sizeMm * 0.36), it.label.sizeMm,
+        { align: 'end' }));
+      it.marks.forEach(function (m) { drawMark(ops, m, mv, mh, G.MARK.strokeMm); });
+      if (it.writeIn) {
+        ops.push(line(mv(it.writeIn.x1Mm), mh(it.writeIn.yMm),
+          mv(it.writeIn.x2Mm), mh(it.writeIn.yMm), G.GRID.ruleStrokeMm));
+      }
+    });
+
+    /* supply-type response areas */
+    s.responseAreas.forEach(function (ra) {
+      ops.push(txt(ra.label.text, mv(ra.label.anchorXMm), mh(ra.label.anchorYMm),
+        ra.label.sizeMm, { align: 'end' }));
+      ra.lines.forEach(function (l) {
+        ops.push(line(mv(l.x1Mm), mh(l.yMm), mv(l.x2Mm), mh(l.yMm),
+          G.GRID.ruleStrokeMm));
+      });
+    });
+
+    /* footer: calibration bar + identity */
+    var f = s.footer;
+    if (f) {
+      var c = f.calibration;
+      ops.push(line(mv(c.x1Mm), mh(c.yMm), mv(c.x2Mm), mh(c.yMm),
+        G.CALIBRATION.strokeMm));
+      for (var t2 = 0; t2 <= c.lengthMm + 1e-6; t2 += c.tickEveryMm) {
+        var big = (t2 % 50 === 0);
+        ops.push(line(mv(c.x1Mm + t2), mh(c.yMm),
+          mv(c.x1Mm + t2), mh(c.yMm - c.tickHeightMm * (big ? 1.7 : 1)),
+          G.CALIBRATION.strokeMm));
+      }
+      ops.push(txt(c.caption, mv(c.captionXMm), mh(c.captionBaselineYMm),
+        c.captionSizeMm, { maxW: c.captionMaxWMm }));
+      ops.push(txt(f.label.text, mv(f.label.anchorXMm), mh(f.label.baselineYMm),
+        f.label.sizeMm, { align: 'end' }));
+    }
+
+    /* optional scanner overlay (preview only, never printed) */
+    if (opts.showSample) {
+      var all = [];
+      s.items.forEach(function (i) { all = all.concat(i.marks); });
+      if (s.studentNumber) s.studentNumber.columns.forEach(function (c) {
+        all = all.concat(c.marks);
+      });
+      all.forEach(function (m) {
+        ops.push(rect(mv(m.cxMm - m.sampleWidthMm / 2),
+          mh(m.cyMm - m.sampleHeightMm / 2), m.sampleWidthMm, m.sampleHeightMm,
+          { fill: 'rgba(20,84,140,.30)' }));
+      });
+    }
+  }
+
+  function drawMark(ops, m, mv, mh, sw) {
+    ops.push(rect(mv(m.cxMm - m.widthMm / 2), mh(m.cyMm - m.heightMm / 2),
+      m.widthMm, m.heightMm,
+      { stroke: '#000000', sw: sw, r: G.MARK.cornerRadiusMm }));
+  }
+
+  /* ================= QR ============================================= */
+
+  function makeQRMatrix(payload) {
+    if (typeof root.qrcode !== 'function') return null;
+    try {
+      var qr = root.qrcode(0, 'M');
+      qr.addData(payload);
+      qr.make();
+      var n = qr.getModuleCount(), m = [];
+      for (var r = 0; r < n; r++) {
+        var row = [];
+        for (var c = 0; c < n; c++) row.push(qr.isDark(r, c));
+        m.push(row);
+      }
+      return m;
+    } catch (e) { return null; }
+  }
+
+  function drawQR(ops, qr, x, y) {
+    var m = makeQRMatrix(qr.payload);
+    if (!m) {
+      // Library unavailable: print a framed, human-readable fallback so
+      // the sheet is still usable — the teacher can type the test ID.
+      ops.push(rect(x, y, qr.sizeMm, qr.sizeMm, { stroke: '#000', sw: 0.4 }));
+      ops.push(txt('TEST ID', x + qr.sizeMm / 2, y + qr.sizeMm / 2 - 0.5, 2.2,
+        { align: 'middle', bold: true }));
+      ops.push(txt(qr.payload.split('|')[1] || '', x + qr.sizeMm / 2,
+        y + qr.sizeMm / 2 + 2.6, 1.9,
+        { align: 'middle', maxW: qr.sizeMm - 1.5 }));
+      return;
+    }
+    var n = m.length, u = qr.sizeMm / n;
+    ops.push(rect(x, y, qr.sizeMm, qr.sizeMm, { fill: '#FFFFFF' }));
+    for (var r = 0; r < n; r++) {
+      var c = 0;
+      while (c < n) {
+        if (!m[r][c]) { c++; continue; }
+        var start = c;
+        while (c < n && m[r][c]) c++;          // run-length: fewer ops
+        ops.push(rect(x + start * u, y + r * u, (c - start) * u, u,
+          { fill: '#000000' }));
+      }
+    }
+  }
+
+  /* ================= SVG adapter ==================================== */
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  function renderSVG(layout, pageIndex, opts) {
+    opts = opts || {};
+    var P = layout.paper;
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('xmlns', SVGNS);
+    svg.setAttribute('viewBox', '0 0 ' + P.widthMm + ' ' + P.heightMm);
+    svg.setAttribute('width', P.widthMm + 'mm');
+    svg.setAttribute('height', P.heightMm + 'mm');
+    svg.setAttribute('class', 'sheetpage');
+
+    var bg = document.createElementNS(SVGNS, 'rect');
+    bg.setAttribute('x', 0); bg.setAttribute('y', 0);
+    bg.setAttribute('width', P.widthMm); bg.setAttribute('height', P.heightMm);
+    bg.setAttribute('fill', '#FFFFFF');
+    svg.appendChild(bg);
+
+    var fits = [];
+    buildDrawList(layout, pageIndex, opts).forEach(function (op) {
+      if (op.t === 'rect') {
+        var n = document.createElementNS(SVGNS, 'rect');
+        n.setAttribute('x', op.x); n.setAttribute('y', op.y);
+        n.setAttribute('width', op.w); n.setAttribute('height', op.h);
+        n.setAttribute('fill', op.fill || 'none');
+        if (op.stroke) {
+          n.setAttribute('stroke', op.stroke);
+          n.setAttribute('stroke-width', op.sw);
+        }
+        if (op.r) { n.setAttribute('rx', op.r); n.setAttribute('ry', op.r); }
+        if (op.dash) n.setAttribute('stroke-dasharray', op.dash.join(' '));
+        svg.appendChild(n);
+      } else if (op.t === 'line') {
+        var l = document.createElementNS(SVGNS, 'line');
+        l.setAttribute('x1', op.x1); l.setAttribute('y1', op.y1);
+        l.setAttribute('x2', op.x2); l.setAttribute('y2', op.y2);
+        l.setAttribute('stroke', '#000000');
+        l.setAttribute('stroke-width', op.sw);
+        l.setAttribute('stroke-linecap', 'square');
+        svg.appendChild(l);
+      } else {
+        var tn = document.createElementNS(SVGNS, 'text');
+        tn.setAttribute('x', op.x); tn.setAttribute('y', op.y);
+        tn.setAttribute('font-size', op.size);
+        tn.setAttribute('font-family', 'Helvetica, Arial, sans-serif');
+        tn.setAttribute('fill', '#000000');
+        if (op.bold) tn.setAttribute('font-weight', '700');
+        if (op.align === 'end') tn.setAttribute('text-anchor', 'end');
+        if (op.align === 'middle') tn.setAttribute('text-anchor', 'middle');
+        tn.textContent = op.str;
+        svg.appendChild(tn);
+        if (op.maxW) fits.push({ n: tn, op: op });
+      }
+    });
+
+    svg.__fits = fits;
+    return svg;
+  }
+
+  /** Must run once the <svg> is in the document — measurement needs layout. */
+  function applySVGFits(svg) {
+    (svg.__fits || []).forEach(function (f) {
+      var w = f.n.getComputedTextLength();
+      if (!w || w <= f.op.maxW) return;
+      var size = Math.max(f.op.minSize, f.op.size * f.op.maxW / w);
+      f.n.setAttribute('font-size', size);
+      if (f.n.getComputedTextLength() <= f.op.maxW) return;
+      var s = f.op.str;
+      while (s.length > 1 && f.n.getComputedTextLength() > f.op.maxW) {
+        s = s.slice(0, -1);
+        f.n.textContent = s.replace(/[\s—·-]+$/, '') + '…';
+      }
+    });
+    svg.__fits = [];
+  }
+
+  /* ================= PDF adapter ==================================== */
+
+  /** Draw every page of `layout` into a jsPDF document (unit: mm). */
+  function renderPDF(layout, doc) {
+    var PT = 1 / G.MM_PER_PT;   // mm -> pt for setFontSize
+
+    layout.pages.forEach(function (_, pi) {
+      if (pi > 0) doc.addPage([layout.paper.widthMm, layout.paper.heightMm],
+        layout.paper.widthMm > layout.paper.heightMm ? 'landscape' : 'portrait');
+
+      buildDrawList(layout, pi, {}).forEach(function (op) {
+        if (op.t === 'rect') {
+          var mode = '';
+          if (op.fill) { doc.setFillColor(op.fill === '#FFFFFF' ? 255 : 0); mode += 'F'; }
+          if (op.stroke) { doc.setDrawColor(0); doc.setLineWidth(op.sw); mode = 'S' + mode; }
+          if (!mode) return;
+          if (op.dash) doc.setLineDashPattern(op.dash, 0);
+          if (op.r) doc.roundedRect(op.x, op.y, op.w, op.h, op.r, op.r, mode);
+          else doc.rect(op.x, op.y, op.w, op.h, mode);
+          if (op.dash) doc.setLineDashPattern([], 0);
+        } else if (op.t === 'line') {
+          doc.setDrawColor(0); doc.setLineWidth(op.sw);
+          doc.line(op.x1, op.y1, op.x2, op.y2);
+        } else {
+          doc.setFont('helvetica', op.bold ? 'bold' : 'normal');
+          var size = op.size;
+          doc.setFontSize(size * PT);
+          var str = op.str;
+          if (op.maxW) {
+            var w = doc.getTextWidth(str);
+            if (w > op.maxW) {
+              size = Math.max(op.minSize, size * op.maxW / w);
+              doc.setFontSize(size * PT);
+              while (str.length > 1 && doc.getTextWidth(str) > op.maxW) {
+                str = str.slice(0, -1);
+              }
+              if (str !== op.str) str = str.replace(/[\s—·-]+$/, '') + '…';
+            }
+          }
+          doc.setTextColor(0);
+          doc.text(str, op.x, op.y, {
+            align: op.align === 'end' ? 'right'
+                 : op.align === 'middle' ? 'center' : 'left'
+          });
+        }
+      });
+    });
+    return doc;
+  }
+
+  var API = {
+    buildDrawList: buildDrawList,
+    renderSVG: renderSVG,
+    applySVGFits: applySVGFits,
+    renderPDF: renderPDF,
+    makeQRMatrix: makeQRMatrix
+  };
+
+  root.ESRender = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function(){
+'use strict';
+var G=window.ESGeom, R=window.ESRender, $=function(i){return document.getElementById(i)};
+var layout=null, timer=null;
+
+/* ---------------- state ---------------- */
+var state={
+  testId:'T-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,7).toUpperCase(),
+  sheetVersion:1, paper:'A4', sheetWidth:'auto', copies:true, sample:false,
+  header:{title:'First Quarter Summative Test',
+          department:'Department of Science in Basic Education',
+          gradeLevel:'Grade 8', subject:'Science 8'},
+  studentNo:true,
+  instructions:'Shade the box of your answer completely using a pencil or black ballpen.\nErase changed answers cleanly. Do not fold or write on the black squares.',
+  parts:[{type:'multiple_choice',count:30,choices:['A','B','C','D'],title:'',lines:null}]
+};
+
+/* ---------------- form scaffolding ---------------- */
+G.GRADE_LEVELS.forEach(function(g){
+  var o=document.createElement('option'); o.value=g; o.textContent=g; $('fGrade').appendChild(o);
+});
+Object.keys(G.PAPER).forEach(function(k){
+  var o=document.createElement('option'); o.value=k; o.textContent=G.PAPER[k].label;
+  $('fPaper').appendChild(o);
+});
+$('fTitle').value=state.header.title;
+$('fDept').value=state.header.department;
+$('fGrade').value=state.header.gradeLevel;
+$('fSubject').value=state.header.subject;
+$('fInstructions').value=state.instructions;
+$('fYear').textContent=new Date().getFullYear();
+
+function bind(id,fn){ $(id).addEventListener('input',function(){fn(this); schedule();}); }
+bind('fTitle',function(e){state.header.title=e.value});
+bind('fDept',function(e){state.header.department=e.value});
+bind('fGrade',function(e){state.header.gradeLevel=e.value});
+bind('fSubject',function(e){state.header.subject=e.value});
+bind('fInstructions',function(e){state.instructions=e.value});
+bind('fPaper',function(e){state.paper=e.value});
+bind('fWidth',function(e){state.sheetWidth=e.value});
+$('fStudentNo').addEventListener('change',function(){state.studentNo=this.checked;schedule()});
+$('fCopies').addEventListener('change',function(){state.copies=this.checked;schedule()});
+$('fSample').addEventListener('change',function(){state.sample=this.checked;schedule()});
+$('addPart').addEventListener('click',function(){
+  state.parts.push({type:'multiple_choice',count:10,choices:['A','B','C','D'],title:'',lines:null});
+  renderParts(); schedule();
+});
+
+/* ---------------- parts UI ---------------- */
+function renderParts(){
+  var host=$('parts'); host.innerHTML='';
+  state.parts.forEach(function(p,i){
+    var t=G.getType(p.type);
+    var d=document.createElement('div'); d.className='part';
+
+    var head='<div class="ph"><b>'+(G.PART_LABELS[i]||('Part '+(i+1)))+'</b>';
+    if(state.parts.length>1) head+='<button class="btn-x" data-del="'+i+'">Remove</button>';
+    head+='</div>';
+
+    var opts='';
+    ['selection','supply'].forEach(function(grp){
+      opts+='<optgroup label="'+(grp==='selection'?'Selection Type':'Supply Type')+'">';
+      (grp==='selection'?G.SELECTION_TYPES:G.SUPPLY_TYPES).forEach(function(x){
+        opts+='<option value="'+x.id+'"'+(x.id===p.type?' selected':'')+'>'+x.name+'</option>';
+      });
+      opts+='</optgroup>';
+    });
+
+    var counts=''; for(var n=1;n<=100;n++) counts+='<option'+(n===p.count?' selected':'')+'>'+n+'</option>';
+
+    var body='<div class="pb">'+
+      '<label class="lbl">Type of test item</label>'+
+      '<select data-type="'+i+'">'+opts+'</select>'+
+      '<div class="two"><div><label class="lbl">Number of items</label>'+
+      '<select data-count="'+i+'">'+counts+'</select></div>'+
+      '<div><label class="lbl">Part heading (optional)</label>'+
+      '<input type="text" data-title="'+i+'" value="'+esc(p.title||'')+'" placeholder="'+esc(t.name)+'"></div></div>';
+
+    if(t.editableChoices){
+      body+='<label class="lbl">Choices to print ('+t.minChoices+'–'+t.maxChoices+')</label><div class="choicegrid">';
+      G.ALPHABET.slice(0,t.maxChoices).forEach(function(L){
+        var on=p.choices.indexOf(L)>=0;
+        body+='<label class="'+(on?'on':'')+'"><input type="checkbox" data-ch="'+i+'" value="'+L+'"'+
+              (on?' checked':'')+'>'+L+'</label>';
+      });
+      body+='</div>';
+    } else if(t.family==='write'){
+      var lc=''; for(var L2=1;L2<=20;L2++) lc+='<option'+(L2===(p.lines||t.defaultLines)?' selected':'')+'>'+L2+'</option>';
+      body+='<label class="lbl">Ruled lines per item</label><select data-lines="'+i+'">'+lc+'</select>';
+    } else {
+      body+='<p class="hint">Fixed choices: <b>'+t.labelSet.join(' / ')+'</b></p>';
+    }
+    if(t.note) body+='<p class="hint">'+esc(t.note)+'</p>';
+    body+='</div>';
+
+    d.innerHTML=head+body; host.appendChild(d);
+  });
+
+  host.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(){ state.parts.splice(+b.dataset.del,1); renderParts(); schedule(); };
+  });
+  host.querySelectorAll('[data-type]').forEach(function(s){
+    s.onchange=function(){
+      var i=+s.dataset.type, p=state.parts[i], nt=G.getType(s.value);
+      p.type=s.value;
+      p.choices=nt.editableChoices? G.ALPHABET.slice(0,nt.defaultChoices) : nt.labelSet.slice();
+      p.lines=nt.family==='write'? nt.defaultLines : null;
+      renderParts(); schedule();
+    };
+  });
+  host.querySelectorAll('[data-count]').forEach(function(s){
+    s.onchange=function(){ state.parts[+s.dataset.count].count=+s.value; schedule(); };
+  });
+  host.querySelectorAll('[data-title]').forEach(function(s){
+    s.oninput=function(){ state.parts[+s.dataset.title].title=s.value; schedule(); };
+  });
+  host.querySelectorAll('[data-lines]').forEach(function(s){
+    s.onchange=function(){ state.parts[+s.dataset.lines].lines=+s.value; schedule(); };
+  });
+  host.querySelectorAll('[data-ch]').forEach(function(c){
+    c.onchange=function(){
+      var i=+c.dataset.ch, p=state.parts[i], t=G.getType(p.type);
+      var set=p.choices.filter(function(x){return x!==c.value});
+      if(c.checked) set.push(c.value);
+      if(set.length<t.minChoices){ c.checked=true; return; }
+      if(set.length>t.maxChoices){ c.checked=false; return; }
+      p.choices=set; c.parentNode.classList.toggle('on',c.checked); schedule();
+    };
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* ---------------- build ---------------- */
+function toConfig(){
+  return {
+    testId:state.testId, sheetVersion:state.sheetVersion,
+    paper:state.paper, sheetWidth:state.sheetWidth,
+    copiesPerPage: state.copies? 'auto':1,
+    header:{ title:state.header.title, department:state.header.department,
+             gradeLevel:state.header.gradeLevel, subject:state.header.subject },
+    studentInfo:{ showStudentNumber:state.studentNo },
+    instructions:state.instructions,
+    parts:state.parts.map(function(p,i){
+      return { id:'P'+(i+1), label:G.PART_LABELS[i]||('Part '+(i+1)),
+               title:p.title||null, type:p.type, count:p.count,
+               choices:p.choices, linesPerItem:p.lines };
+    })
+  };
+}
+
+function schedule(){ clearTimeout(timer); timer=setTimeout(build,140); }
+
+function build(){
+  var out=$('out'); var cfg=toConfig();
+  try{ layout=G.buildLayout(cfg); }
+  catch(e){
+    // Clear the stale layout, or the download buttons would happily
+    // export the last sheet that worked instead of the broken one.
+    layout=null;
+    out.innerHTML='<div class="err">'+esc(e.message)+'</div>';
+    $('summary').textContent='cannot build';
+    $('stats').innerHTML='';
+    renderStatus([],[{code:'invalid',message:e.message.replace(/^[^\n]*\n\s*•?\s*/,'')}]);
+    return;
+  }
+
+  out.innerHTML='';
+  layout.pages.forEach(function(_,i){
+    var svg=R.renderSVG(layout,i,{showSample:state.sample});
+    out.appendChild(svg);
+    R.applySVGFits(svg);
+  });
+
+  var st=layout.stats;
+  $('summary').textContent = st.sheetsPerStudent+' sheet'+(st.sheetsPerStudent>1?'s':'')+
+    ' / student · '+st.copiesPerPage+' per page';
+  $('fHash').textContent=layout.layoutHash;
+  $('stats').innerHTML=[
+    ['Total items',layout.totalItems],
+    ['Sheet size',layout.sheetWidthMm+' × '+st.sheetHeightMm+' mm ('+layout.sheetVariant+')'],
+    ['Sheets per student',st.sheetsPerStudent],
+    ['Copies per printed page',st.copiesPerPage],
+    ['Printed pages',layout.pages.length],
+    ['Paper used by sheets',st.pageFillPct+'%'],
+    ['Layout hash','<code>'+layout.layoutHash+'</code>']
+  ].map(function(r){return '<span>'+r[0]+'</span><b>'+r[1]+'</b>'}).join('');
+
+  var d=layout.diagnostics||{corrections:[],blockers:[]};
+  renderStatus(d.corrections, d.blockers.concat(INVARIANT_FAULTS));
+}
+
+/* ---------------- sheet status ----------------
+ * The layout engine places everything itself and adjusts where it can.
+ * This panel reports only what a teacher can act on:
+ *   corrections — done automatically, shown so nothing is a surprise
+ *   blockers    — no adjustment yields a scannable sheet, so output is
+ *                 disabled rather than handing over a file that will
+ *                 fail silently at scan time.
+ */
+
+/* Geometry invariants that depend on constants.js alone, never on a
+ * teacher's settings. Checked once at startup: a failure here is a code
+ * defect, not something the user did, so it blocks everything. */
+var INVARIANT_FAULTS=(function(){
+  var f=[], M=G.MARK, Rg=G.markRegions(), T=G.TOLERANCES;
+  function need(ok,msg){ if(!ok) f.push({code:'invariant',message:msg}); }
+
+  need(Rg.sampleWidthMm/2 < M.widthMm/2-M.strokeMm-0.15 &&
+       Rg.sampleHeightMm/2 < M.heightMm/2-M.strokeMm-0.15,
+       'Reading window overlaps the printed box outline.');
+  need(Rg.whiteRingOuterHalfWMm < M.choicePitchMm-M.widthMm/2 &&
+       Rg.whiteRingOuterHalfHMm < M.rowPitchMm-M.heightMm/2,
+       'Paper-white reference ring overlaps the neighbouring box.');
+  need(Math.min((M.widthMm/2-M.strokeMm)-Rg.sampleWidthMm/2,
+                (M.heightMm/2-M.strokeMm)-Rg.sampleHeightMm/2)
+       >= T.maxMarkCentreErrorMm,
+       'Reading window leaves no tolerance for registration error.');
+  need(Math.min((M.choicePitchMm-M.widthMm/2)-Rg.sampleWidthMm/2,
+                (M.rowPitchMm-M.heightMm/2)-Rg.sampleHeightMm/2)
+       >= T.maxMarkCentreErrorMm*T.hardErrorSafetyFactor,
+       'Boxes are packed too tightly — a small skew could read the wrong box.');
+
+  if(f.length) f.unshift({code:'invariant',
+    message:'Internal geometry fault — this build cannot produce a scannable '+
+            'sheet. Report this; it is not caused by your settings.'});
+  return f;
+})();
+
+/* Layout facts that are not faults but are worth stating plainly. */
+function advisories(){
+  var a=[];
+  if(!layout) return a;
+  var st=layout.stats;
+  if(st.sheetsPerStudent===1 && st.copiesPerPage>1){
+    a.push('Fits '+st.copiesPerPage+' copies on one sheet of paper — print '+
+           Math.ceil(40/st.copiesPerPage)+' pages for a class of 40.');
+  }
+  if(st.sheetsPerStudent>1){
+    a.push('Each student needs all '+st.sheetsPerStudent+
+           ' sheets. Keep them together when scanning.');
+  }
+  return a;
+}
+
+function renderStatus(corrections,blockers){
+  corrections=corrections||[]; blockers=blockers||[];
+  var blocked=blockers.length>0;
+  var html='';
+
+  if(blocked){
+    html+='<div class="st bad"><span class="ic">✕</span><div><b>Cannot be used</b>'+
+          'This sheet would not scan correctly, so downloading and printing '+
+          'are turned off.</div></div>';
+  } else if(corrections.length){
+    html+='<div class="st warn"><span class="ic">✓</span><div><b>Ready — adjusted for you</b>'+
+          'The sheet will scan. A few things were changed automatically.</div></div>';
+  } else {
+    html+='<div class="st ok"><span class="ic">✓</span><div><b>Ready to print</b>'+
+          'This sheet will scan correctly.</div></div>';
+  }
+
+  if(blockers.length||corrections.length){
+    html+='<ul class="stlist">';
+    blockers.forEach(function(b){
+      html+='<li class="stop"><b>Fix this:</b> '+esc(b.message)+'</li>';
+    });
+    corrections.forEach(function(c){
+      html+='<li class="fix"><b>Adjusted:</b> '+esc(c.message)+'</li>';
+    });
+    html+='</ul>';
+  }
+
+  if(!blocked){
+    var adv=advisories();
+    if(adv.length){
+      html+='<ul class="stlist">'+adv.map(function(t){
+        return '<li class="fix">'+esc(t)+'</li>'; }).join('')+'</ul>';
+    }
+  }
+
+  $('status').innerHTML=html;
+
+  ['btnPdf','btnPng','btnPrint'].forEach(function(id){
+    var b=$(id); if(!b) return;
+    b.disabled=blocked;
+    b.title=blocked? 'Fix the problem in Sheet status before printing'
+                   : b.getAttribute('data-title')||'';
+  });
+  var host=document.querySelector('.actions');
+  var old=host.querySelector('.blocked');
+  if(old) old.remove();
+  if(blocked){
+    var w=document.createElement('div');
+    w.className='blocked'; w.style.flexBasis='100%';
+    w.textContent='Output disabled — see Sheet status in the sidebar.';
+    host.appendChild(w);
+  }
+}
+
+/* ---------------- downloads ---------------- */
+function fileBase(){
+  return (state.header.title||'answer-sheet').replace(/[^\w\d]+/g,'-')
+    .replace(/^-|-$/g,'').toLowerCase()+'-'+state.testId;
+}
+function save(blob,name){
+  var a=document.createElement('a'), u=URL.createObjectURL(blob);
+  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(u); a.remove()},400);
+}
+
+/* PNG export. 300 DPI so the image stays sharp when a teacher drops it
+ * into Google Docs or Sites and resizes it, and stays scannable if it is
+ * ever printed from the image rather than the PDF. A4 at 300 DPI is
+ * 2480 × 3508 px. */
+var PNG_DPI=300;
+
+function svgToPngBlob(svg,widthMm,heightMm,dpi){
+  return new Promise(function(res,rej){
+    var wpx=Math.round(widthMm/G.MM_PER_INCH*dpi),
+        hpx=Math.round(heightMm/G.MM_PER_INCH*dpi);
+    // Pin the raster size on the SVG itself so the browser rasterises the
+    // vectors at full resolution instead of upscaling a small bitmap.
+    svg.setAttribute('width',wpx); svg.setAttribute('height',hpx);
+    var str=new XMLSerializer().serializeToString(svg);
+    // encodeURIComponent, not btoa: the sheet contains …, · and — and
+    // btoa throws on anything outside Latin-1.
+    var url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas'); c.width=wpx; c.height=hpx;
+      var ctx=c.getContext('2d');
+      ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,wpx,hpx);
+      ctx.drawImage(img,0,0,wpx,hpx);
+      try{
+        c.toBlob(function(b){ b?res(b):rej(new Error('the browser returned an empty image')); },'image/png');
+      }catch(e){ rej(e); }
+    };
+    img.onerror=function(){ rej(new Error('the sheet could not be rasterised')); };
+    img.src=url;
+  });
+}
+
+$('btnPng').onclick=function(){
+  if(!layout) return;
+  var btn=this, old=btn.textContent;
+  btn.disabled=true; btn.textContent='Rendering…';
+
+  // Text fitting measures glyph widths, so the node must be laid out —
+  // but it must NOT carry positioning of its own. Inline styles on the
+  // <svg> are serialised into the standalone image, and an offscreen
+  // left:-99999px there pushes the whole sheet out of the exported
+  // viewport: a blank white PNG that looks perfectly valid. Stage it in
+  // a wrapper instead and leave the SVG itself clean.
+  var stage=document.createElement('div');
+  stage.style.cssText='position:absolute;left:-99999px;top:0';
+  document.body.appendChild(stage);
+
+  var jobs=layout.pages.map(function(_,i){
+    var svg=R.renderSVG(layout,i,{});
+    stage.appendChild(svg);
+    R.applySVGFits(svg);
+    svg.removeAttribute('style');
+    return svgToPngBlob(svg,layout.paper.widthMm,layout.paper.heightMm,PNG_DPI);
+  });
+
+  Promise.all(jobs).then(function(blobs){
+    stage.remove();
+    // Carry the sheet's own config inside the PNG so the Reader can be
+    // handed the answer sheet itself instead of a separate data file.
+    return Promise.all(blobs.map(function(b){
+      return b.arrayBuffer().then(function(buf){
+        return new Blob([window.ESTestFile.embedInPng(buf,testDoc())],{type:'image/png'});
+      });
+    }));
+  }).then(function(blobs){
+    // Browsers throttle rapid successive downloads, so stagger them.
+    blobs.forEach(function(b,i){
+      setTimeout(function(){
+        save(b, fileBase()+(blobs.length>1?('-page'+(i+1)):'')+'.png');
+      }, i*350);
+    });
+    btn.disabled=false; btn.textContent=old;
+  }).catch(function(e){
+    stage.remove();
+    btn.disabled=false; btn.textContent=old;
+    alert('Could not create the PNG — '+e.message+'.\n\n'+
+          'Use Download PDF instead, or Print and choose "Save as PDF".');
+  });
+};
+
+$('btnPrint').onclick=function(){ window.print(); };
+
+/* What the Reader needs: the CONFIG, not resolved coordinates. It rebuilds
+ * the layout with the same engine and checks the hash, so a sheet can never
+ * be graded against geometry it was not printed from. This rides inside the
+ * exported PNG and PDF - there is no separate file to keep track of. */
+function testDoc(){
+  return {
+    kind:'ucc-scanner-test', fileVersion:1,
+    savedAt:new Date().toISOString(),
+    title:state.header.title||'Untitled test',
+    testId:state.testId,
+    layoutHash:layout?layout.layoutHash:null,
+    specVersion:layout?layout.specVersion:null,
+    totalItems:layout?layout.totalItems:0,
+    config:toConfig()
+  };
+}
+
+$('btnPdf').onclick=function(){
+  if(!layout) return;
+  var btn=this, old=btn.textContent;
+  btn.disabled=true; btn.textContent='Preparing…';
+  loadJsPDF().then(function(jsPDF){
+    var p=layout.paper;
+    var doc=new jsPDF({unit:'mm', format:[p.widthMm,p.heightMm],
+                       orientation: p.widthMm>p.heightMm?'landscape':'portrait',
+                       compress:true});
+    R.renderPDF(layout,doc);
+    // Same config the PNG carries, in the PDF's document properties.
+    try{ doc.setProperties({title:state.header.title||'Answer sheet',
+      subject:'UCC-Ambassador’s Scanner answer sheet',
+      keywords:window.ESTestFile.encodePayload(testDoc())}); }catch(e){}
+    doc.save(fileBase()+'.pdf');
+    btn.disabled=false; btn.textContent=old;
+  }).catch(function(){
+    btn.disabled=false; btn.textContent=old;
+    alert('Could not load the PDF library (you may be offline).\n\n'+
+          'Use Print instead and choose "Save as PDF" as the destination — '+
+          'the result is identical. Make sure scaling is 100%.');
+  });
+};
+
+function loadJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  return new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+    s.onload=function(){ (window.jspdf&&window.jspdf.jsPDF)?res(window.jspdf.jsPDF):rej(); };
+    s.onerror=rej; document.head.appendChild(s);
+  });
+}
+
+/* ---------------- go ---------------- */
+renderParts(); build();
+window.__state=state;
+})();
+</script>
+</body>
+</html>
