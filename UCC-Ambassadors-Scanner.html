@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Self-contained build produced by tools/build.ps1 on 2026-08-14 12:25. Do not edit: edit src/ then rebuild. -->
+<!-- Self-contained build produced by tools/build.ps1 on 2026-11-27 09:12. Do not edit: edit src/ then rebuild. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UCC-Ambassador's Scanner — Answer Sheet Generator | Unida Christian Colleges</title>
@@ -151,7 +151,7 @@
 
 <header class="site">
   <div class="row">
-    <div class="crest">UCC</div>
+    <div class="crest"><svg viewBox="0 0 120 120" width="100%" height="100%" style="display:block"><circle cx="60" cy="54" r="33" fill="none" stroke="#14713C" stroke-width="5"/><g fill="none" stroke="#14548C" stroke-width="3"><ellipse cx="60" cy="54" rx="29" ry="12"/><ellipse cx="60" cy="54" rx="29" ry="12" transform="rotate(60 60 54)"/><ellipse cx="60" cy="54" rx="29" ry="12" transform="rotate(120 60 54)"/></g><circle cx="60" cy="54" r="5" fill="#14548C"/><text x="60" y="103" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="21" fill="#0E5730">DSBE</text></svg></div>
     <div>
       <h1>Unida Christian Colleges</h1>
       <h2>Department of Science in Basic Education</h2>
@@ -341,7 +341,7 @@
     var insertAt = 8 + 4 + 4 + 13 + 4;
     if (src.length < insertAt) return arrayBuffer;
 
-    var text = PNG_KEYWORD + ' ' + encodePayload(config);
+    var text = PNG_KEYWORD + ' ' + encodePayload(config);
     var data = new Uint8Array(text.length);
     for (var i = 0; i < text.length; i++) data[i] = text.charCodeAt(i) & 0xFF;
 
@@ -636,6 +636,8 @@
     institution: 'Unida Christian Colleges',
     department: 'Department of Science in Basic Education',
     developer: 'Mr. Lemuel Ramos, LPT',
+    // Printed at the foot of every answer sheet page.
+    ipStatement: 'Intellectual Property of the Department of Science in Basic Education · 2026',
     uccGreen: '#14713C',
     dsbeBlue: '#14548C'
   };
@@ -726,7 +728,26 @@
 (function (root) {
   'use strict';
 
-  var ALPHABET = ['A','B','C','D','E','F','G','H','I','J'];
+  var ALPHABET = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P',
+                  'Q','R','S','T','U','V','W','X','Y','Z'];
+
+  /* Choice label families.
+   *
+   *   alpha  : A .. Z   (letters, up to 26)
+   *   num09  : 0 .. 9   (single digits)
+   *   num020 : 0 .. 20  (numbers, two digits past 9)
+   *
+   * A part carries a `choiceStyle` naming one of these, and its `choices`
+   * array lists the labels actually ticked to print. The reader is
+   * label-agnostic - it reads however many boxes a row has - so the same
+   * scanner handles every style with no special case. */
+  function range(a, b) { var o = []; for (var i = a; i <= b; i++) o.push(String(i)); return o; }
+  var STYLES = {
+    alpha:  { id: 'alpha',  name: 'Alphabetical (A-Z)', universe: ALPHABET,       def: 4 },
+    num09:  { id: 'num09',  name: 'Numerical (0-9)',    universe: range(0, 9),    def: 10 },
+    num020: { id: 'num020', name: 'Numbers (0-20)',     universe: range(0, 20),   def: 11 }
+  };
+  function styleOf(part) { return STYLES[part && part.choiceStyle] || STYLES.alpha; }
 
   function choice(id, name, opts) {
     opts = opts || {};
@@ -734,9 +755,10 @@
       id: id, name: name, group: 'selection', family: 'choice',
       editableChoices: true,
       minChoices: opts.min || 2,
-      maxChoices: opts.max || 10,
+      maxChoices: opts.max || 26,
       defaultChoices: opts.def || 4,
-      labelSet: ALPHABET,
+      labelSet: ALPHABET,          // the default (alpha) universe
+      choiceStyles: true,          // this type offers the alpha/num styles
       multiSelect: !!opts.multi,
       note: opts.note || null
     };
@@ -831,15 +853,23 @@
     var t = get(part.type);
     if (t.family === 'write') return [];
     if (!t.editableChoices) return t.labelSet.slice();
+    var uni = t.choiceStyles ? styleOf(part).universe : t.labelSet;
     if (Array.isArray(part.choices) && part.choices.length >= 2) {
-      // Keep the teacher's set but always print in alphabet order.
-      return t.labelSet.filter(function (l) { return part.choices.indexOf(l) >= 0; });
+      // Keep the teacher's set but always print in the style's own order,
+      // so '10' sorts after '9', not after '1'.
+      return uni.filter(function (l) { return part.choices.indexOf(l) >= 0; });
     }
-    return t.labelSet.slice(0, t.defaultChoices);
+    return uni.slice(0, Math.min(t.defaultChoices, uni.length));
   }
+
+  /** The full ordered label set for a part's style (before the teacher
+   *  ticks which to print). */
+  function styleUniverse(style) { return (STYLES[style] || STYLES.alpha).universe.slice(); }
 
   var API = {
     ALPHABET: ALPHABET,
+    CHOICE_STYLES: STYLES,
+    styleUniverse: styleUniverse,
     SELECTION_TYPES: SELECTION,
     SUPPLY_TYPES: SUPPLY,
     ALL_TYPES: ALL,
@@ -1004,7 +1034,7 @@
   // exactly that gap, which silently produced unprintable sheets.
   // 3 mm band gap + up to 11.2 mm of footer (bar, wrapped print warning,
   // identity line) + 1 mm slack.
-  var FOOTER_RESERVE_MM = 15.0;
+  var FOOTER_RESERVE_MM = 18.5;
 
   /* Word-wrap for text the reader actually needs — directions, the print
    * warning, a long test title. The layout engine has no font metrics
@@ -1166,9 +1196,17 @@
         anchorXMm: s.contentRightMm,
         baselineYMm: r2(y + (below ? 9.4 : 6.2)),
         sizeMm: G.TYPE.footerMm, align: 'end'
+      },
+      // Intellectual-property notice, centred on every page.
+      ipNote: {
+        text: G.BRAND.ipStatement,
+        anchorXMm: r2((s.contentLeftMm + s.contentRightMm) / 2),
+        baselineYMm: r2(y + (below ? 9.4 : 6.2) + 3.2),
+        sizeMm: r2(G.TYPE.footerMm * 0.92),
+        maxWidthMm: r2(s.contentRightMm - s.contentLeftMm), align: 'middle'
       }
     };
-    y += below ? 11.2 : 8.0;
+    y += (below ? 11.2 : 8.0) + 3.4;
 
     s.heightMm = r2(Math.max(G.SHEET.minHeightMm, y + G.SHEET.paddingMm));
     s.markers = G.sheetMarkerCentres(s.widthMm, s.heightMm).map(function (m) {
@@ -1216,36 +1254,47 @@
       return;
     }
 
+    /* DSBE crest, top-left beside the header lines. It occupies the
+     * vertical extent of the institution block; the header text is shifted
+     * right so the two never overlap. */
+    var headerLeft = s.contentLeftMm;
+    var lsz = wide ? 17.0 : 14.0;
+    s.logo = { xMm: s.contentLeftMm, yMm: r2(y), sizeMm: lsz };
+    headerLeft = r2(s.contentLeftMm + lsz + 3.0);
+    var htW = r2(textRight - headerLeft);
+
     /* --- institution block --- */
     if (h.title) {
-      wrapText(h.title, textW, G.TYPE.titleMm, true, 2).forEach(function (ln, i) {
-        s.texts.push({ text: ln, xMm: s.contentLeftMm,
+      wrapText(h.title, htW, G.TYPE.titleMm, true, 2).forEach(function (ln, i) {
+        s.texts.push({ text: ln, xMm: headerLeft,
           baselineYMm: r2(y + G.TYPE.titleMm + i * (G.TYPE.titleMm + 1.0)),
-          sizeMm: G.TYPE.titleMm, bold: true, maxWidthMm: textW });
+          sizeMm: G.TYPE.titleMm, bold: true, maxWidthMm: htW });
         if (i > 0) y += G.TYPE.titleMm + 1.0;
       });
       y += G.TYPE.titleMm + 1.8;
     }
-    s.texts.push({ text: G.BRAND.institution, xMm: s.contentLeftMm,
+    s.texts.push({ text: G.BRAND.institution, xMm: headerLeft,
       baselineYMm: r2(y + G.TYPE.schoolMm), sizeMm: G.TYPE.schoolMm,
-      bold: true, maxWidthMm: textW });
+      bold: true, maxWidthMm: htW });
     y += G.TYPE.schoolMm + 1.3;
 
     if (h.department) {
-      s.texts.push({ text: h.department, xMm: s.contentLeftMm,
+      s.texts.push({ text: h.department, xMm: headerLeft,
         baselineYMm: r2(y + G.TYPE.deptMm), sizeMm: G.TYPE.deptMm,
-        maxWidthMm: textW });
+        maxWidthMm: htW });
       y += G.TYPE.deptMm + 1.3;
     }
 
     var meta = [h.gradeLevel, h.subject].filter(Boolean).join('   ·   ');
     if (meta) {
-      s.texts.push({ text: meta, xMm: s.contentLeftMm,
+      s.texts.push({ text: meta, xMm: headerLeft,
         baselineYMm: r2(y + G.TYPE.metaMm), sizeMm: G.TYPE.metaMm,
-        maxWidthMm: textW });
+        maxWidthMm: htW });
       y += G.TYPE.metaMm + 1.6;
     }
 
+    // Keep the header tall enough to clear the crest.
+    y = Math.max(y, s.logo.yMm + s.logo.sizeMm);
     if (qrTopRight) y = Math.max(y, s.qr.yMm + qrSize);
     y += 2.0;
     s.rules.push({ x1Mm: s.contentLeftMm, x2Mm: s.contentRightMm,
@@ -1750,6 +1799,21 @@
         'the alignment marks (' + hits[0] + '). The scanner would not read this ' +
         'sheet. Please report this — it is a fault in the generator, not in your settings.');
     }
+
+    // Horizontal overflow: a row with too many choices to fit the page.
+    // Rules and the calibration bar stop exactly at contentRight, so a
+    // small tolerance avoids false positives while still catching marks
+    // that run off the printable area.
+    var over = null;
+    boxes.forEach(function (b) {
+      if (!over && (b.x2 > s.contentRightMm + 0.6 || b.x1 < s.contentLeftMm - 0.6)) over = b.what;
+    });
+    if (over) {
+      addBlocker(diag, 'row_too_wide',
+        'Sheet ' + (s.index + 1) + ' has content running past the printable edge (' +
+        over + '). This is usually too many choices to fit one row — reduce the number ' +
+        'of choices for that part, split it into two parts, or use a larger paper size.');
+    }
   }
 
   /* ================= main ============================================ */
@@ -1769,6 +1833,17 @@
     var needsWide = config.parts.some(function (p) {
       return G.isSupplyType(p.type) && linesFor(p) >= 3;
     });
+
+    // A long choice row (many letters, or the 0-20 number style) will not
+    // fit the narrow sheet, so force the wide one before the paper-saving
+    // comparison runs. The integrity check still blocks anything that
+    // cannot fit even the wide sheet.
+    var narrowContent = G.SHEET.widthNarrowMm - G.SHEET.paddingLeftMm - G.SHEET.paddingMm;
+    var needsWideChoices = config.parts.some(function (p) {
+      if (!G.isSelectionType(p.type)) return false;
+      return itemBlockWidthMm(p, G.resolveLabels(p)) > narrowContent;
+    });
+    needsWide = needsWide || needsWideChoices;
 
     if (config.sheetWidth === 'narrow' || config.sheetWidth === 'wide') {
       choice = scoreWidth(config,
@@ -1925,6 +2000,29 @@
       bold: !!o.bold, align: o.align || 'start',
       maxW: o.maxW || null, minSize: o.minSize || 1.7 };
   }
+  function circle(cx, cy, r, o) {
+    o = o || {};
+    return { t: 'circle', cx: cx, cy: cy, r: r,
+      fill: o.fill || null, stroke: o.stroke || null, sw: o.sw || 0 };
+  }
+
+  /* The DSBE crest, drawn in pure black so it survives photocopying:
+   * an outer ring, a small nucleus with two crossed orbit lines (the
+   * "atom" of the on-screen logo), and the letters DSBE beneath. It is a
+   * self-contained vector, so it needs no image file and stays crisp at
+   * any print size. Replace with the official artwork by swapping this
+   * function if a vector mark is provided. */
+  function drawLogo(ops, x, y, sz) {
+    var cx = x + sz / 2, atomCy = y + sz * 0.40, R = sz * 0.34, sw = Math.max(0.3, sz * 0.03);
+    ops.push(circle(cx, atomCy, R, { stroke: BLACK, sw: sw }));
+    // two crossed orbit lines through the nucleus
+    var o = R * 0.96;
+    ops.push(line(cx - o * 0.7, atomCy - o * 0.7, cx + o * 0.7, atomCy + o * 0.7, sw * 0.8));
+    ops.push(line(cx - o * 0.7, atomCy + o * 0.7, cx + o * 0.7, atomCy - o * 0.7, sw * 0.8));
+    ops.push(circle(cx, atomCy, sz * 0.055, { fill: BLACK }));
+    ops.push(txt('DSBE', cx, y + sz * 0.95, sz * 0.22,
+      { bold: true, align: 'middle' }));
+  }
 
   /** Draw ops for one physical page, in PAGE-space millimetres. */
   function buildDrawList(layout, pageIndex, opts) {
@@ -1962,6 +2060,9 @@
 
     /* QR */
     if (s.qr) drawQR(ops, s.qr, mv(s.qr.xMm), mh(s.qr.yMm));
+
+    /* DSBE crest, top-left beside the header lines (first page only) */
+    if (s.logo) drawLogo(ops, mv(s.logo.xMm), mh(s.logo.yMm), s.logo.sizeMm);
 
     /* header text, rules, boxes */
     s.texts.forEach(function (t) {
@@ -2035,6 +2136,10 @@
         c.captionSizeMm, { maxW: c.captionMaxWMm }));
       ops.push(txt(f.label.text, mv(f.label.anchorXMm), mh(f.label.baselineYMm),
         f.label.sizeMm, { align: 'end' }));
+      if (f.ipNote) {
+        ops.push(txt(f.ipNote.text, mv(f.ipNote.anchorXMm), mh(f.ipNote.baselineYMm),
+          f.ipNote.sizeMm, { align: 'middle', maxW: f.ipNote.maxWidthMm }));
+      }
     }
 
     /* optional scanner overlay (preview only, never printed) */
@@ -2145,6 +2250,12 @@
         l.setAttribute('stroke-width', op.sw);
         l.setAttribute('stroke-linecap', 'square');
         svg.appendChild(l);
+      } else if (op.t === 'circle') {
+        var cc = document.createElementNS(SVGNS, 'circle');
+        cc.setAttribute('cx', op.cx); cc.setAttribute('cy', op.cy); cc.setAttribute('r', op.r);
+        cc.setAttribute('fill', op.fill || 'none');
+        if (op.stroke) { cc.setAttribute('stroke', op.stroke); cc.setAttribute('stroke-width', op.sw); }
+        svg.appendChild(cc);
       } else {
         var tn = document.createElementNS(SVGNS, 'text');
         tn.setAttribute('x', op.x); tn.setAttribute('y', op.y);
@@ -2204,6 +2315,11 @@
         } else if (op.t === 'line') {
           doc.setDrawColor(0); doc.setLineWidth(op.sw);
           doc.line(op.x1, op.y1, op.x2, op.y2);
+        } else if (op.t === 'circle') {
+          var cmode = '';
+          if (op.fill) { doc.setFillColor(0); cmode += 'F'; }
+          if (op.stroke) { doc.setDrawColor(0); doc.setLineWidth(op.sw); cmode = 'S' + cmode; }
+          if (cmode) doc.circle(op.cx, op.cy, op.r, cmode);
         } else {
           doc.setFont('helvetica', op.bold ? 'bold' : 'normal');
           var size = op.size;
@@ -2260,7 +2376,7 @@ var state={
           gradeLevel:'Grade 8', subject:'Science 8'},
   studentNo:true,
   instructions:'Shade the box of your answer completely using a pencil or black ballpen.\nErase changed answers cleanly. Do not fold or write on the black squares.',
-  parts:[{type:'multiple_choice',count:30,choices:['A','B','C','D'],title:'',lines:null}]
+  parts:[{type:'multiple_choice',count:30,choiceStyle:'alpha',choices:['A','B','C','D'],title:'',lines:null}]
 };
 
 /* ---------------- form scaffolding ---------------- */
@@ -2290,7 +2406,7 @@ $('fStudentNo').addEventListener('change',function(){state.studentNo=this.checke
 $('fCopies').addEventListener('change',function(){state.copies=this.checked;schedule()});
 $('fSample').addEventListener('change',function(){state.sample=this.checked;schedule()});
 $('addPart').addEventListener('click',function(){
-  state.parts.push({type:'multiple_choice',count:10,choices:['A','B','C','D'],title:'',lines:null});
+  state.parts.push({type:'multiple_choice',count:10,choiceStyle:'alpha',choices:['A','B','C','D'],title:'',lines:null});
   renderParts(); schedule();
 });
 
@@ -2325,11 +2441,21 @@ function renderParts(){
       '<input type="text" data-title="'+i+'" value="'+esc(p.title||'')+'" placeholder="'+esc(t.name)+'"></div></div>';
 
     if(t.editableChoices){
-      body+='<label class="lbl">Choices to print ('+t.minChoices+'–'+t.maxChoices+')</label><div class="choicegrid">';
-      G.ALPHABET.slice(0,t.maxChoices).forEach(function(L){
+      var uni = t.choiceStyles ? G.styleUniverse(p.choiceStyle||'alpha') : G.ALPHABET.slice(0,t.maxChoices);
+      if(t.choiceStyles){
+        var so='';
+        Object.keys(G.CHOICE_STYLES).forEach(function(k){
+          so+='<option value="'+k+'"'+((p.choiceStyle||'alpha')===k?' selected':'')+'>'+
+              G.CHOICE_STYLES[k].name+'</option>';
+        });
+        body+='<label class="lbl">Choice style</label><select data-style="'+i+'">'+so+'</select>';
+      }
+      var maxc=Math.min(t.maxChoices, uni.length);
+      body+='<label class="lbl">Choices to print ('+t.minChoices+'–'+maxc+')</label><div class="choicegrid">';
+      uni.forEach(function(L){
         var on=p.choices.indexOf(L)>=0;
-        body+='<label class="'+(on?'on':'')+'"><input type="checkbox" data-ch="'+i+'" value="'+L+'"'+
-              (on?' checked':'')+'>'+L+'</label>';
+        body+='<label class="'+(on?'on':'')+'"><input type="checkbox" data-ch="'+i+'" value="'+esc(L)+'"'+
+              (on?' checked':'')+'>'+esc(L)+'</label>';
       });
       body+='</div>';
     } else if(t.family==='write'){
@@ -2351,8 +2477,20 @@ function renderParts(){
     s.onchange=function(){
       var i=+s.dataset.type, p=state.parts[i], nt=G.getType(s.value);
       p.type=s.value;
+      p.choiceStyle='alpha';
       p.choices=nt.editableChoices? G.ALPHABET.slice(0,nt.defaultChoices) : nt.labelSet.slice();
       p.lines=nt.family==='write'? nt.defaultLines : null;
+      renderParts(); schedule();
+    };
+  });
+  host.querySelectorAll('[data-style]').forEach(function(s){
+    s.onchange=function(){
+      var i=+s.dataset.style, p=state.parts[i];
+      p.choiceStyle=s.value;
+      var uni=G.styleUniverse(s.value);
+      // Alphabetical defaults to A-D (teacher adds more up to Z); the
+      // numeric styles are whole ranges by name, so pre-tick them all.
+      p.choices = (s.value==='alpha') ? uni.slice(0,4) : uni.slice();
       renderParts(); schedule();
     };
   });
@@ -2392,7 +2530,7 @@ function toConfig(){
     parts:state.parts.map(function(p,i){
       return { id:'P'+(i+1), label:G.PART_LABELS[i]||('Part '+(i+1)),
                title:p.title||null, type:p.type, count:p.count,
-               choices:p.choices, linesPerItem:p.lines };
+               choiceStyle:p.choiceStyle||'alpha', choices:p.choices, linesPerItem:p.lines };
     })
   };
 }
