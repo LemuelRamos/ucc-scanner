@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Self-contained build produced by tools/build.ps1 on 2026-08-14 12:25. Do not edit: edit src/ then rebuild. -->
+<!-- Self-contained build produced by tools/build.ps1 on 2026-11-27 09:12. Do not edit: edit src/ then rebuild. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UCC-Ambassador's Scanner — Scan Papers | Unida Christian Colleges</title>
@@ -104,6 +104,15 @@
        font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;padding:0}
   .opt.on{background:var(--ucc);color:#fff;border-color:var(--ucc)}
   .keyrow.unset .no{color:var(--bad);font-weight:700}
+  .partialrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+    padding:4px 4px 8px 32px;border-bottom:1px dashed var(--line);margin-bottom:2px}
+  .partialrow[hidden]{display:none}
+  .partialrow .plbl{font-size:10.5px;color:var(--dsbe);text-transform:uppercase;
+    letter-spacing:.04em;font-weight:700;width:100%}
+  .partialrow .pp{display:flex;align-items:center;gap:3px;font-size:11.5px}
+  .partialrow .pp b{min-width:14px;text-align:right;color:var(--muted)}
+  .partialrow .pp input{width:46px;font:inherit;font-size:11.5px;padding:2px 4px;
+    border:1px solid var(--line);border-radius:6px;text-align:center}
 
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -143,7 +152,7 @@
 
 <header class="site">
   <div class="row">
-    <div class="crest">UCC</div>
+    <div class="crest"><svg viewBox="0 0 120 120" width="100%" height="100%" style="display:block"><circle cx="60" cy="54" r="33" fill="none" stroke="#14713C" stroke-width="5"/><g fill="none" stroke="#14548C" stroke-width="3"><ellipse cx="60" cy="54" rx="29" ry="12"/><ellipse cx="60" cy="54" rx="29" ry="12" transform="rotate(60 60 54)"/><ellipse cx="60" cy="54" rx="29" ry="12" transform="rotate(120 60 54)"/></g><circle cx="60" cy="54" r="5" fill="#14548C"/><text x="60" y="103" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="21" fill="#0E5730">DSBE</text></svg></div>
     <div>
       <h1>Scan Papers</h1>
       <div class="tag">UCC-Ambassador's Scanner · <a href="UCC-Ambassadors-Scanner.html">← Make answer sheets</a></div>
@@ -164,6 +173,14 @@
       <div class="rowb" style="margin-top:10px">
         <button class="btn-o" id="btnPause" style="flex:1">Pause scanning</button>
         <button class="btn-o" id="btnPick" style="flex:1">Use saved photos</button>
+      </div>
+      <div class="rowb" id="camTools" style="margin-top:8px" hidden>
+        <select class="ksel" id="camPick" style="flex:1;min-width:140px;font-size:12.5px"
+                title="Which camera to scan with"></select>
+        <button class="btn-o" id="btnFocus" style="padding:7px 12px;font-size:12.5px"
+                title="Refocus on the sheet">Focus</button>
+        <button class="btn-o" id="btnTorch" style="padding:7px 12px;font-size:12.5px"
+                title="Camera light, for a dim room" hidden>Light</button>
       </div>
       <input type="file" id="filePick" accept="image/*" capture="environment" hidden multiple>
     </div></div>
@@ -291,7 +308,7 @@
     var insertAt = 8 + 4 + 4 + 13 + 4;
     if (src.length < insertAt) return arrayBuffer;
 
-    var text = PNG_KEYWORD + ' ' + encodePayload(config);
+    var text = PNG_KEYWORD + ' ' + encodePayload(config);
     var data = new Uint8Array(text.length);
     for (var i = 0; i < text.length; i++) data[i] = text.charCodeAt(i) & 0xFF;
 
@@ -586,6 +603,8 @@
     institution: 'Unida Christian Colleges',
     department: 'Department of Science in Basic Education',
     developer: 'Mr. Lemuel Ramos, LPT',
+    // Printed at the foot of every answer sheet page.
+    ipStatement: 'Intellectual Property of the Department of Science in Basic Education · 2026',
     uccGreen: '#14713C',
     dsbeBlue: '#14548C'
   };
@@ -676,7 +695,26 @@
 (function (root) {
   'use strict';
 
-  var ALPHABET = ['A','B','C','D','E','F','G','H','I','J'];
+  var ALPHABET = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P',
+                  'Q','R','S','T','U','V','W','X','Y','Z'];
+
+  /* Choice label families.
+   *
+   *   alpha  : A .. Z   (letters, up to 26)
+   *   num09  : 0 .. 9   (single digits)
+   *   num020 : 0 .. 20  (numbers, two digits past 9)
+   *
+   * A part carries a `choiceStyle` naming one of these, and its `choices`
+   * array lists the labels actually ticked to print. The reader is
+   * label-agnostic - it reads however many boxes a row has - so the same
+   * scanner handles every style with no special case. */
+  function range(a, b) { var o = []; for (var i = a; i <= b; i++) o.push(String(i)); return o; }
+  var STYLES = {
+    alpha:  { id: 'alpha',  name: 'Alphabetical (A-Z)', universe: ALPHABET,       def: 4 },
+    num09:  { id: 'num09',  name: 'Numerical (0-9)',    universe: range(0, 9),    def: 10 },
+    num020: { id: 'num020', name: 'Numbers (0-20)',     universe: range(0, 20),   def: 11 }
+  };
+  function styleOf(part) { return STYLES[part && part.choiceStyle] || STYLES.alpha; }
 
   function choice(id, name, opts) {
     opts = opts || {};
@@ -684,9 +722,10 @@
       id: id, name: name, group: 'selection', family: 'choice',
       editableChoices: true,
       minChoices: opts.min || 2,
-      maxChoices: opts.max || 10,
+      maxChoices: opts.max || 26,
       defaultChoices: opts.def || 4,
-      labelSet: ALPHABET,
+      labelSet: ALPHABET,          // the default (alpha) universe
+      choiceStyles: true,          // this type offers the alpha/num styles
       multiSelect: !!opts.multi,
       note: opts.note || null
     };
@@ -781,15 +820,23 @@
     var t = get(part.type);
     if (t.family === 'write') return [];
     if (!t.editableChoices) return t.labelSet.slice();
+    var uni = t.choiceStyles ? styleOf(part).universe : t.labelSet;
     if (Array.isArray(part.choices) && part.choices.length >= 2) {
-      // Keep the teacher's set but always print in alphabet order.
-      return t.labelSet.filter(function (l) { return part.choices.indexOf(l) >= 0; });
+      // Keep the teacher's set but always print in the style's own order,
+      // so '10' sorts after '9', not after '1'.
+      return uni.filter(function (l) { return part.choices.indexOf(l) >= 0; });
     }
-    return t.labelSet.slice(0, t.defaultChoices);
+    return uni.slice(0, Math.min(t.defaultChoices, uni.length));
   }
+
+  /** The full ordered label set for a part's style (before the teacher
+   *  ticks which to print). */
+  function styleUniverse(style) { return (STYLES[style] || STYLES.alpha).universe.slice(); }
 
   var API = {
     ALPHABET: ALPHABET,
+    CHOICE_STYLES: STYLES,
+    styleUniverse: styleUniverse,
     SELECTION_TYPES: SELECTION,
     SUPPLY_TYPES: SUPPLY,
     ALL_TYPES: ALL,
@@ -954,7 +1001,7 @@
   // exactly that gap, which silently produced unprintable sheets.
   // 3 mm band gap + up to 11.2 mm of footer (bar, wrapped print warning,
   // identity line) + 1 mm slack.
-  var FOOTER_RESERVE_MM = 15.0;
+  var FOOTER_RESERVE_MM = 18.5;
 
   /* Word-wrap for text the reader actually needs — directions, the print
    * warning, a long test title. The layout engine has no font metrics
@@ -1116,9 +1163,17 @@
         anchorXMm: s.contentRightMm,
         baselineYMm: r2(y + (below ? 9.4 : 6.2)),
         sizeMm: G.TYPE.footerMm, align: 'end'
+      },
+      // Intellectual-property notice, centred on every page.
+      ipNote: {
+        text: G.BRAND.ipStatement,
+        anchorXMm: r2((s.contentLeftMm + s.contentRightMm) / 2),
+        baselineYMm: r2(y + (below ? 9.4 : 6.2) + 3.2),
+        sizeMm: r2(G.TYPE.footerMm * 0.92),
+        maxWidthMm: r2(s.contentRightMm - s.contentLeftMm), align: 'middle'
       }
     };
-    y += below ? 11.2 : 8.0;
+    y += (below ? 11.2 : 8.0) + 3.4;
 
     s.heightMm = r2(Math.max(G.SHEET.minHeightMm, y + G.SHEET.paddingMm));
     s.markers = G.sheetMarkerCentres(s.widthMm, s.heightMm).map(function (m) {
@@ -1166,36 +1221,47 @@
       return;
     }
 
+    /* DSBE crest, top-left beside the header lines. It occupies the
+     * vertical extent of the institution block; the header text is shifted
+     * right so the two never overlap. */
+    var headerLeft = s.contentLeftMm;
+    var lsz = wide ? 17.0 : 14.0;
+    s.logo = { xMm: s.contentLeftMm, yMm: r2(y), sizeMm: lsz };
+    headerLeft = r2(s.contentLeftMm + lsz + 3.0);
+    var htW = r2(textRight - headerLeft);
+
     /* --- institution block --- */
     if (h.title) {
-      wrapText(h.title, textW, G.TYPE.titleMm, true, 2).forEach(function (ln, i) {
-        s.texts.push({ text: ln, xMm: s.contentLeftMm,
+      wrapText(h.title, htW, G.TYPE.titleMm, true, 2).forEach(function (ln, i) {
+        s.texts.push({ text: ln, xMm: headerLeft,
           baselineYMm: r2(y + G.TYPE.titleMm + i * (G.TYPE.titleMm + 1.0)),
-          sizeMm: G.TYPE.titleMm, bold: true, maxWidthMm: textW });
+          sizeMm: G.TYPE.titleMm, bold: true, maxWidthMm: htW });
         if (i > 0) y += G.TYPE.titleMm + 1.0;
       });
       y += G.TYPE.titleMm + 1.8;
     }
-    s.texts.push({ text: G.BRAND.institution, xMm: s.contentLeftMm,
+    s.texts.push({ text: G.BRAND.institution, xMm: headerLeft,
       baselineYMm: r2(y + G.TYPE.schoolMm), sizeMm: G.TYPE.schoolMm,
-      bold: true, maxWidthMm: textW });
+      bold: true, maxWidthMm: htW });
     y += G.TYPE.schoolMm + 1.3;
 
     if (h.department) {
-      s.texts.push({ text: h.department, xMm: s.contentLeftMm,
+      s.texts.push({ text: h.department, xMm: headerLeft,
         baselineYMm: r2(y + G.TYPE.deptMm), sizeMm: G.TYPE.deptMm,
-        maxWidthMm: textW });
+        maxWidthMm: htW });
       y += G.TYPE.deptMm + 1.3;
     }
 
     var meta = [h.gradeLevel, h.subject].filter(Boolean).join('   ·   ');
     if (meta) {
-      s.texts.push({ text: meta, xMm: s.contentLeftMm,
+      s.texts.push({ text: meta, xMm: headerLeft,
         baselineYMm: r2(y + G.TYPE.metaMm), sizeMm: G.TYPE.metaMm,
-        maxWidthMm: textW });
+        maxWidthMm: htW });
       y += G.TYPE.metaMm + 1.6;
     }
 
+    // Keep the header tall enough to clear the crest.
+    y = Math.max(y, s.logo.yMm + s.logo.sizeMm);
     if (qrTopRight) y = Math.max(y, s.qr.yMm + qrSize);
     y += 2.0;
     s.rules.push({ x1Mm: s.contentLeftMm, x2Mm: s.contentRightMm,
@@ -1700,6 +1766,21 @@
         'the alignment marks (' + hits[0] + '). The scanner would not read this ' +
         'sheet. Please report this — it is a fault in the generator, not in your settings.');
     }
+
+    // Horizontal overflow: a row with too many choices to fit the page.
+    // Rules and the calibration bar stop exactly at contentRight, so a
+    // small tolerance avoids false positives while still catching marks
+    // that run off the printable area.
+    var over = null;
+    boxes.forEach(function (b) {
+      if (!over && (b.x2 > s.contentRightMm + 0.6 || b.x1 < s.contentLeftMm - 0.6)) over = b.what;
+    });
+    if (over) {
+      addBlocker(diag, 'row_too_wide',
+        'Sheet ' + (s.index + 1) + ' has content running past the printable edge (' +
+        over + '). This is usually too many choices to fit one row — reduce the number ' +
+        'of choices for that part, split it into two parts, or use a larger paper size.');
+    }
   }
 
   /* ================= main ============================================ */
@@ -1719,6 +1800,17 @@
     var needsWide = config.parts.some(function (p) {
       return G.isSupplyType(p.type) && linesFor(p) >= 3;
     });
+
+    // A long choice row (many letters, or the 0-20 number style) will not
+    // fit the narrow sheet, so force the wide one before the paper-saving
+    // comparison runs. The integrity check still blocks anything that
+    // cannot fit even the wide sheet.
+    var narrowContent = G.SHEET.widthNarrowMm - G.SHEET.paddingLeftMm - G.SHEET.paddingMm;
+    var needsWideChoices = config.parts.some(function (p) {
+      if (!G.isSelectionType(p.type)) return false;
+      return itemBlockWidthMm(p, G.resolveLabels(p)) > narrowContent;
+    });
+    needsWide = needsWide || needsWideChoices;
 
     if (config.sheetWidth === 'narrow' || config.sheetWidth === 'wide') {
       choice = scoreWidth(config,
@@ -2355,11 +2447,17 @@
    * @param layout    resolved layout from ESGeom.buildLayout
    * @param sheetIdx  which sheet of the layout this capture shows
    */
-  function readSheet(img, layout, sheetIdx) {
+  function readSheet(img, layout, sheetIdx, opts) {
+    opts = opts || {};
     var t0 = (root.performance || Date).now();
     var sheet = layout.sheets[sheetIdx];
-    var full = toGray(img);
-    var ds = downscale(full, CFG.workLongEdgePx);
+    // `gray` lets a caller convert once and retry at several detection
+    // resolutions; `workLongEdgePx` is the ONLY tunable exposed - it gives
+    // small markers more pixels to be found. No threshold or decision
+    // parameter can be changed from here, so a retry can never accept a
+    // read the normal pass would reject: the verification gate is identical.
+    var full = opts.gray || toGray(img);
+    var ds = downscale(full, opts.workLongEdgePx || CFG.workLongEdgePx);
     var work = ds.gray;
 
     var minDim = Math.min(work.w, work.h);
@@ -2554,6 +2652,57 @@
     }
   }
 
+  /* ================= resolution retry =============================== */
+
+  /* How far a failure got - a higher number means the sheet is more
+   * likely really there, which makes for a more useful on-screen hint
+   * when every attempt fails. */
+  var PROGRESS = { MARKERS_NOT_FOUND: 0, TOO_LOW_RESOLUTION: 1,
+                   ORIENTATION_FAILED: 2, GEOMETRY_UNVERIFIED: 3,
+                   GEOMETRY_UNRELIABLE: 4 };
+
+  /**
+   * Read a sheet, retrying detection at higher resolution when the first
+   * pass cannot line up the markers.
+   *
+   * This is the SAFE half of a cascade: it changes only the detection
+   * resolution, never a threshold or decision rule, so every attempt
+   * runs the same verification gate. A long, dense sheet photographed
+   * whole sits small in the frame, so at the default 1000 px its 6 mm
+   * corner markers shrink below what the detector can catch; giving them
+   * more pixels recovers exactly that case. A genuinely unreadable frame
+   * (blurred, too small, cut off) still fails every pass and is refused -
+   * it can never turn a bad capture into a wrong score.
+   */
+  function readSheetHiRes(img, layout, sheetIdx) {
+    var t0 = (root.performance || Date).now();
+    var gray = toGray(img);
+    var r = readSheet(img, layout, sheetIdx, { gray: gray });
+    if (r.ok) { r.detectPx = CFG.workLongEdgePx; return r; }
+
+    // Only bother retrying when a sheet is plausibly present: some marker
+    // candidates were found, or detection got as far as orientation.
+    var promising = (r.markersFound || 0) >= 2 ||
+                    (PROGRESS[r.code] || 0) >= PROGRESS.ORIENTATION_FAILED;
+    if (promising) {
+      var sizes = [1500, 2200];
+      var best = r;
+      for (var i = 0; i < sizes.length; i++) {
+        var hr = readSheet(img, layout, sheetIdx, { gray: gray, workLongEdgePx: sizes[i] });
+        if (hr.ok) {
+          hr.detectPx = sizes[i];
+          hr.ms = Math.round((root.performance || Date).now() - t0);
+          return hr;
+        }
+        if ((PROGRESS[hr.code] || 0) > (PROGRESS[best.code] || 0)) best = hr;
+      }
+      best.ms = Math.round((root.performance || Date).now() - t0);
+      return best;
+    }
+    return r;
+  }
+
+
   root.ESScan = {
     CFG: CFG,
     toGray: toGray, downscale: downscale,
@@ -2565,7 +2714,7 @@
     applyH: applyH, scaleH: scaleH,
     resolveOrientation: resolveOrientation,
     readMark: readMark, decideItem: decideItem,
-    readSheet: readSheet
+    readSheet: readSheet, readSheetHiRes: readSheetHiRes
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.ESScan;
 
@@ -2680,37 +2829,129 @@ function setMsg(t){ var el=$('liveMsg'); if(el) el.textContent=t; }
  * The aspect ratio is deliberately NOT constrained. Pinning 16:9 makes a
  * phone letterbox or crop a sensor that is not 16:9, throwing away the
  * pixels we just asked for. */
-function startCamera(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return camOff('unsupported');
-  navigator.mediaDevices.getUserMedia({video:{
-      facingMode:{ideal:'environment'},
-      width:{ideal:2560}, height:{ideal:2560}
-    }})
-    .then(function(s){
-      stream=s; $('video').srcObject=s;
-      tuneCamera(s);
-      fitStage();
-      scanning=true; $('btnPause').textContent='Pause scanning';
-      setMsg(test?'Ready — hold a paper in the frame.':'Load an answer sheet first.');
-      loop();
-    })
-    .catch(function(e){ camOff(e&&e.name||'blocked'); });
+/* ===== begin camera choice ===== */
+/* Which of a phone's rear cameras to scan with.
+ *
+ * A modern phone exposes several rear cameras as separate devices, and
+ * facingMode "environment" does not promise the main one. It can hand
+ * back the ultra-wide, which is the worst possible choice here: a much
+ * wider field of view puts the sheet on a small share of the frame, and
+ * ultra-wides are usually fixed-focus, so close work is soft. That is
+ * the difference between a phone that snaps and a phone that struggles,
+ * and it is completely invisible to the teacher.
+ *
+ * Labels are not standardised, but the ones that matter are consistent
+ * enough to score: iOS says "Back Camera", "Back Ultra Wide Camera",
+ * "Back Telephoto Camera"; Android Chrome usually lists the main sensor
+ * first. So score the labels, break ties by order, and keep a visible
+ * picker for the phones this gets wrong. */
+function scoreCamera(label, index){
+  var L=String(label||'').toLowerCase(), s=0;
+  if(/back|rear|environment/.test(L)) s+=10;
+  if(/^back camera$|^rear camera$/.test(L.replace(/^\s+|\s+$/g,''))) s+=6;
+  if(/ultra.?wide/.test(L)) s-=8;
+  else if(/dual wide|triple/.test(L)) s-=3;
+  else if(/\bwide\b/.test(L)) s-=1;
+  if(/macro/.test(L)) s-=8;
+  if(/tele|zoom/.test(L)) s-=6;
+  if(/depth|truedepth|mono|infrared|\bir\b/.test(L)) s-=20;
+  if(/front|face|user|facetime/.test(L)) s-=15;
+  return s - index*0.01;
 }
 
-/* Why the camera did not start, and what this particular teacher can
- * actually do about it. The three causes need three different answers,
- * and the wrong one sends people chasing a setting that is not there. */
+function pickBackCamera(cams){
+  if(!cams||!cams.length) return null;
+  var best=null, bestScore=-1e9;
+  cams.forEach(function(c,i){
+    var sc=scoreCamera(c.label,i);
+    if(sc>bestScore){ bestScore=sc; best=c; }
+  });
+  return best? best.deviceId : null;
+}
+/* ===== end camera choice ===== */
+
+var camTrack=null, torchOn=false;
+
+function videoConstraints(deviceId){
+  var v={ width:{ideal:2560}, height:{ideal:2560} };
+  if(deviceId) v.deviceId={exact:deviceId};
+  else v.facingMode={ideal:'environment'};
+  return {video:v};
+}
+
+function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return camOff('unsupported');
+  // Open something first: device labels stay blank until permission has
+  // been granted, so the camera cannot be chosen before this point.
+  openStream(null).then(function(){ return chooseBestCamera(); })
+    ['catch'](function(e){ camOff(e&&e.name||'blocked'); });
+}
+
+function openStream(deviceId){
+  return navigator.mediaDevices.getUserMedia(videoConstraints(deviceId))
+    .then(function(s){
+      if(stream) stream.getTracks().forEach(function(t){ t.stop(); });
+      stream=s; camTrack=s.getVideoTracks()[0]||null;
+      var v=$('video');
+      if(v){ v.srcObject=s; try{ if(v.play) v.play()['catch'](function(){}); }catch(e){} }
+      torchOn=false;
+      tuneCamera(s); fitStage(); showCamTools();
+      scanning=true;
+      var bp=$('btnPause'); if(bp) bp.textContent='Pause scanning';
+      setMsg(test?'Ready - hold a paper in the frame.':'Load an answer sheet first.');
+      loop();
+      return s;
+    });
+}
+
+function chooseBestCamera(){
+  if(!navigator.mediaDevices.enumerateDevices) return Promise.resolve();
+  return navigator.mediaDevices.enumerateDevices().then(function(list){
+    var cams=list.filter(function(d){ return d.kind==='videoinput'; })
+                 .map(function(d){ return {deviceId:d.deviceId, label:d.label}; });
+    fillCamPicker(cams);
+    if(cams.length<2) return;
+    var want=pickBackCamera(cams);
+    var now=(camTrack&&camTrack.getSettings)? (camTrack.getSettings().deviceId||null) : null;
+    if(want && now && want!==now)
+      return openStream(want).then(function(){ markCamPicker(want); });
+    markCamPicker(now||want);
+  })['catch'](function(){});
+}
+
+function fillCamPicker(cams){
+  var sel=$('camPick'); if(!sel) return;
+  if(cams.length<2){ sel.hidden=true; return; }
+  sel.hidden=false;
+  sel.innerHTML=cams.map(function(c,i){
+    return '<option value="'+esc(c.deviceId)+'">'+esc(c.label||('Camera '+(i+1)))+'</option>';
+  }).join('');
+  sel.onchange=function(){ openStream(sel.value)['catch'](function(){}); };
+}
+function markCamPicker(id){ var sel=$('camPick'); if(sel&&id) sel.value=id; }
+
+function showCamTools(){
+  var box=$('camTools'); if(!box) return;
+  box.hidden=false;
+  var t=$('btnTorch');
+  if(t){
+    var caps=(camTrack&&camTrack.getCapabilities)? (camTrack.getCapabilities()||{}) : {};
+    t.hidden=!caps.torch;
+  }
+}
+
 /* Keep the camera focused on the paper.
  *
  * The single biggest difference between a laptop and a phone here is
  * focus. A laptop webcam is fixed-focus and everything a hand's length
  * away is sharp. A phone hunts, and a hunting phone produces exactly
- * the symptom reported: hold it still, nothing happens, move it, and
- * suddenly it reads. Continuous autofocus is the fix; every one of
- * these is optional and simply ignored where unsupported. */
+ * the reported symptom: hold it still, nothing happens, move it, and
+ * suddenly it reads. Continuous autofocus is the fix. Every one of
+ * these is optional - Safari has no getCapabilities at all - and each
+ * is simply skipped where it is not supported. */
 function tuneCamera(s){
   try{
-    var track=s.getVideoTracks()[0];
+    var track=(s&&s.getVideoTracks()[0])||null;
     if(!track||!track.getCapabilities) return;
     var caps=track.getCapabilities()||{}, want=[];
     if(caps.focusMode && caps.focusMode.indexOf('continuous')>=0)
@@ -2721,6 +2962,34 @@ function tuneCamera(s){
       want.push({whiteBalanceMode:'continuous'});
     if(want.length) track.applyConstraints({advanced:want})['catch'](function(){});
   }catch(e){ /* optional everywhere */ }
+}
+
+/* Nudge the lens. Where single-shot focus exists this triggers a fresh
+ * hunt; where it does not, re-asserting continuous focus is enough to
+ * make most drivers look again. A tap on the preview does the same, and
+ * aims it at the tapped point where the camera supports that. */
+function refocus(nx,ny){
+  setMsg('Focusing - hold the sheet still.');
+  if(!camTrack||!camTrack.getCapabilities) return;
+  try{
+    var caps=camTrack.getCapabilities()||{}, adv=[];
+    if(caps.pointsOfInterest && nx!=null) adv.push({pointsOfInterest:[{x:nx,y:ny}]});
+    if(caps.focusMode && caps.focusMode.indexOf('single-shot')>=0) adv.push({focusMode:'single-shot'});
+    else if(caps.focusMode && caps.focusMode.indexOf('continuous')>=0) adv.push({focusMode:'continuous'});
+    if(adv.length){
+      camTrack.applyConstraints({advanced:adv})['catch'](function(){});
+      // Hand it back to continuous so it keeps tracking the paper.
+      setTimeout(function(){ tuneCamera(stream); },1200);
+    }
+  }catch(e){}
+}
+
+function toggleTorch(){
+  if(!camTrack) return;
+  torchOn=!torchOn;
+  try{ camTrack.applyConstraints({advanced:[{torch:torchOn}]})['catch'](function(){ torchOn=!torchOn; }); }
+  catch(e){ torchOn=!torchOn; }
+  var t=$('btnTorch'); if(t) t.textContent=torchOn?'Light on':'Light';
 }
 
 /* Shape the preview box to the stream, so what the teacher lines the
@@ -2778,6 +3047,7 @@ function camOff(why){
     msg='Allow camera access for this page, then reload.';
   }
 
+  var ct=$("camTools"); if(ct) ct.hidden=true;
   $('stage').innerHTML='<div class="camoff"><b>Camera not available'+
     (why?' ('+esc(why)+')':'')+'</b>'+msg+
     '<br><br>You can still grade now: use <b>Use saved photos</b> below. On a phone '+
@@ -2791,6 +3061,24 @@ $('btnPause').onclick=function(){
   setMsg(scanning?'Ready — hold a paper in the frame.':'Paused.');
   if(scanning) loop();
 };
+
+/* Focus, light, and a tap anywhere on the preview.
+ *
+ * Teachers reach for the preview instinctively, the way they would in
+ * a camera app, so a tap has to mean something - and what it should
+ * mean here is "focus on the paper". */
+(function(){
+  var fb=$('btnFocus'); if(fb) fb.onclick=function(){ refocus(null,null); };
+  var tb=$('btnTorch'); if(tb) tb.onclick=toggleTorch;
+  var st=$('stage');
+  if(st) st.addEventListener('click',function(ev){
+    if(!camTrack) return;
+    var r=st.getBoundingClientRect();
+    if(!r.width||!r.height) return refocus(null,null);
+    refocus(Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),
+            Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height)));
+  });
+})();
 
 /* The scanning loop.
  *
@@ -2836,22 +3124,22 @@ function grabBurst(v,done){
 /* Read the burst and combine it. The reads are yielded between so the
  * video keeps painting instead of freezing while a paper is graded. */
 function analyse(n){
-  var reads=[], lastCode=null, i=0;
+  var reads=[], lastFail=null, i=0;
   (function next(){
-    if(i>=n){ finishBurst(reads,lastCode); return; }
+    if(i>=n){ finishBurst(reads,lastFail); return; }
     var c=shots[i++];
     try{
-      var r=S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),
-                        test.layout,0);
+      var r=S.readSheetHiRes(c.getContext("2d").getImageData(0,0,c.width,c.height),
+                              test.layout,0);
       if(r.ok) reads.push({res:r,canvas:c});
       else{
-        lastCode=r.code;
+        lastFail=r;
         /* No sheet in the first shot means no sheet in a burst taken
          * 70 ms wide. Give up now and let the next burst try: three
          * times the attempts per second while the teacher is aiming,
          * which is the whole difference between "it just snaps" and
          * "it takes a moment". */
-        if(i===1 && NO_SHEET[r.code]){ finishBurst(reads,lastCode); return; }
+        if(i===1 && NO_SHEET[r.code]){ finishBurst(reads,lastFail); return; }
       }
     }catch(e){ /* a bad frame is just one lost shot */ }
     setTimeout(next,0);
@@ -2862,36 +3150,72 @@ function analyse(n){
 /* Trade resolution back for speed, but only on a device that has shown
  * it needs to, and never below the point where reading stops working.
  * A cheap phone should feel responsive; a fast one should keep its
- * pixels. Neither can be known in advance, so measure instead. */
+ * pixels. Neither can be known in advance, so measure instead.
+ * */
 function nextCapEdge(cur,ms){
   if(ms>700 && cur>1400) return Math.max(1400,cur-400);
   return cur;
 }
 /* ===== end capture tuning ===== */
 
-function finishBurst(reads,lastCode){
+/* Consecutive failed bursts. A long or dense sheet often cannot be read
+ * live at all - held far enough to fit the whole page, it is too small in
+ * the frame to resolve - so after a stretch of failures we stop only
+ * nudging the framing and point to the reliable path: one close, flat,
+ * well-lit photo through "Use saved photos", which uses the phone's full
+ * camera resolution instead of the lower-resolution live video. */
+var failStreak=0;
+function finishBurst(reads,lastFail){
   var st=$('stage');
-  /* One good frame out of three is not a confirmation. Rather than
-   * guess, drop the burst - the next one is only a moment away. */
   if(reads.length<AGREE_MIN){
     if(st) st.classList.remove('hot');
-    setMsg(hintFor(lastCode));
+    failStreak++;
+    var code=lastFail&&lastFail.code;
+    if(failStreak>=10 && (code==='TOO_LOW_RESOLUTION'||code==='ORIENTATION_FAILED'||
+                          code==='MARKERS_NOT_FOUND'||code==='GEOMETRY_UNVERIFIED')){
+      setMsg('Trouble with a long sheet? Tap "Use saved photos" and take one '+
+             'close, flat, well-lit photo — it reads at full resolution.');
+    } else {
+      setMsg(hintFor(lastFail));
+    }
     return;
   }
+  failStreak=0;
   CAP_LONG_EDGE=nextCapEdge(CAP_LONG_EDGE,reads[0].res.ms);
   var m=mergeReads(reads);
   accept(m.res,m.canvas,reads.length,m.unstable);
 }
 
-function hintFor(code){
+/* ===== begin hints ===== */
+/* What to tell the teacher.
+ *
+ * "Looking for a sheet" is the wrong thing to say when the sheet is
+ * right there and the camera simply has not focused on it: they move
+ * the paper around, which does not help, instead of holding still or
+ * tapping to focus, which does. Finding fewer than five alignment
+ * squares is the ambiguous case, so split it on how many were found.
+ * One or more means the sheet IS being seen and the picture is just
+ * not good enough yet - which is a different instruction entirely.
+ *
+ * This uses markersFound because it means something. An earlier
+ * version split on an image-sharpness score instead, and that was
+ * wrong in both directions: a readable frame of a real sheet scores
+ * about 2 to 6 on that scale, and a bare desk with no paper on it
+ * scores LOWER than a blurred sheet - so "low score" would have
+ * announced a focus problem when there was simply nothing to read. */
+function hintFor(fail){
+  var code=fail&&fail.code, found=(fail&&fail.markersFound)||0;
+  if(code==='MARKERS_NOT_FOUND' && found>0)
+    return 'Nearly - hold still, or tap the picture to focus.';
   return ({
-    MARKERS_NOT_FOUND:'Looking for a sheet — fit all four corner squares in the frame.',
-    ORIENTATION_FAILED:'Almost — show the whole sheet, edge to edge.',
-    GEOMETRY_UNVERIFIED:'Almost — flatten the paper and hold steady.',
+    MARKERS_NOT_FOUND:'Looking for a sheet - fit all four corner squares in the frame.',
+    ORIENTATION_FAILED:'Almost - show the whole sheet, edge to edge.',
+    GEOMETRY_UNVERIFIED:'Almost - flatten the paper and hold steady.',
     GEOMETRY_UNRELIABLE:'Hold the phone flat above the sheet, not at an angle.',
-    TOO_LOW_RESOLUTION:'Move closer — fill the frame with the sheet.'
-  })[code]||'Looking for a sheet…';
+    TOO_LOW_RESOLUTION:'Move closer - fill the frame with the sheet.'
+  })[code]||'Looking for a sheet...';
 }
+/* ===== end hints ===== */
 
 /* ===== begin burst merge ===== */
 
@@ -3179,16 +3503,16 @@ $('filePick').onchange=function(){
     var url=URL.createObjectURL(files[i++]), img=new Image();
     img.onload=function(){
       URL.revokeObjectURL(url);
-      var maxW=1600, sc=Math.min(1,maxW/Math.max(img.width,img.height));
+      var maxW=2800, sc=Math.min(1,maxW/Math.max(img.width,img.height));
       var c=document.createElement('canvas');
       c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       if(test){
-        var res=S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),test.layout,0);
+        var res=S.readSheetHiRes(c.getContext("2d").getImageData(0,0,c.width,c.height),test.layout,0);
         // One photo cannot vote with itself; it is accepted on its own
         // merits, exactly as before.
         if(res.ok){ cooldownUntil=0; accept(res,c,1,0); }
-        else { setMsg(hintFor(res.code));
+        else { setMsg(hintFor(res));
           $('capNote').textContent='Could not read that photo: '+(res.message||res.code); }
       }
       next();
@@ -3216,9 +3540,40 @@ function scorableItems(){
 var PTS=[0.5,1,2,3,4,5,6,7,8,9,10];
 
 /* ===== begin key model ===== */
+/* A key entry is { a:letters, mode:'AND'|'OR'|'partial', pts:number,
+ *                  partial:{choice:points} }.
+ *
+ *   AND     - shade exactly these letters.
+ *   OR      - any ONE of these letters is accepted.
+ *   partial - each choice is worth its own points, entered by the
+ *             teacher (e.g. A=3 best, B=2, C=1, D=0). The student earns
+ *             the points of the single box they shaded; the item's max
+ *             is the highest value any choice is worth. */
 function keyOf(no){ return key[no]||null; }
 function keyLetters(no){ var k=key[no]; return k? k.a : []; }
-function keyPts(no){ var k=key[no]; return k? k.pts : 1; }
+function keyPts(no){ var k=key[no]; return k? (k.pts!=null?k.pts:1) : 1; }
+
+function itemMax(k){
+  if(!k) return 0;
+  if(k.mode==='partial'){
+    var m=0, pm=k.partial||{};
+    for(var c in pm) if(pm.hasOwnProperty(c)) m=Math.max(m, +pm[c]||0);
+    return m;
+  }
+  return k.pts!=null? k.pts : 1;
+}
+function itemPoints(k, got){
+  if(!k || !got || !got.length) return 0;
+  if(k.mode==='partial'){
+    // The points of the one box shaded. Hedging (two or more) earns nothing.
+    if(got.length!==1) return 0;
+    return +((k.partial||{})[got[0]]) || 0;
+  }
+  if(k.mode==='OR') return (got.length===1 && k.a.indexOf(got[0])>=0) ? keyPts0(k) : 0;
+  return (got.slice().sort().join('')===k.a.slice().sort().join('')) ? keyPts0(k) : 0;
+}
+function keyPts0(k){ return k.pts!=null? k.pts : 1; }
+function itemFull(k, got){ var m=itemMax(k); return m>0 && itemPoints(k,got)>=m; }
 /* ===== end key model ===== */
 
 function buildKeyGrid(){
@@ -3234,14 +3589,25 @@ function buildKeyGrid(){
     row.className='keyrow'; row.dataset.no=it.itemNo;
     row.innerHTML='<span class="no">'+it.itemNo+'</span>'+
       it.marks.map(function(m){
-        return '<button class="opt" data-no="'+it.itemNo+'" data-ch="'+m.choice+'">'+m.choice+'</button>';
+        return '<button class="opt" data-no="'+it.itemNo+'" data-ch="'+esc(m.choice)+'">'+esc(m.choice)+'</button>';
       }).join('')+
       '<span class="gap"></span>'+
-      '<select class="ksel mode" data-mode="'+it.itemNo+'" title="How the shaded boxes must match">'+
-        '<option value="AND">all</option><option value="OR">any</option></select>'+
+      '<select class="ksel mode" data-mode="'+it.itemNo+'" title="How the shaded boxes are scored">'+
+        '<option value="AND">all</option><option value="OR">any</option>'+
+        '<option value="partial">partial</option></select>'+
       '<select class="ksel pts" data-pts="'+it.itemNo+'" title="Points for this item">'+
         PTS.map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('')+'</select>';
     host.appendChild(row);
+    // Per-choice points for partial scoring - hidden until that mode is picked.
+    var prow=document.createElement('div');
+    prow.className='partialrow'; prow.dataset.prow=it.itemNo; prow.hidden=true;
+    prow.innerHTML='<span class="plbl">points per choice:</span>'+
+      it.marks.map(function(m){
+        return '<label class="pp"><b>'+esc(m.choice)+'</b>'+
+          '<input type="number" min="0" max="20" step="0.5" data-pp="'+it.itemNo+
+          '" data-ppch="'+esc(m.choice)+'" value="0"></label>';
+      }).join('');
+    host.appendChild(prow);
   });
 
   host.querySelectorAll('.opt').forEach(function(b){
@@ -3263,26 +3629,77 @@ function buildKeyGrid(){
     };
   });
   host.querySelectorAll('[data-mode]').forEach(function(s){
-    s.onchange=function(){ var no=+s.dataset.mode;
-      if(key[no]){ key[no].mode=s.value; paintKey(); renderAll(); } };
+    s.onchange=function(){
+      var no=+s.dataset.mode, v=s.value;
+      if(v==='partial'){
+        // Partial items are scored by the per-choice points, so the entry
+        // can exist without a single "correct answer" being ticked.
+        var k=key[no]||{a:[],mode:'partial',pts:1,partial:{}};
+        k.mode='partial'; if(!k.partial) k.partial={};
+        var it=scorableItems().filter(function(x){return x.itemNo===no})[0];
+        it.marks.forEach(function(m){ if(k.partial[m.choice]==null) k.partial[m.choice]=0; });
+        key[no]=k;
+      } else if(key[no]){ key[no].mode=v; }
+      paintKey(); renderAll();
+    };
   });
   host.querySelectorAll('[data-pts]').forEach(function(s){
     s.onchange=function(){ var no=+s.dataset.pts;
       if(key[no]){ key[no].pts=parseFloat(s.value); paintKey(); renderAll(); } };
   });
+  host.querySelectorAll('[data-pp]').forEach(function(inp){
+    inp.oninput=function(){
+      var no=+inp.dataset.pp, ch=inp.dataset.ppch, v=parseFloat(inp.value)||0;
+      var k=key[no]||{a:[],mode:'partial',pts:1,partial:{}};
+      k.mode='partial'; if(!k.partial) k.partial={}; k.partial[ch]=v; key[no]=k;
+      // update only scores/paint, not the grid (keep focus in the input)
+      paintKeyState(); renderAll();
+    };
+  });
   paintKey();
 }
+/* An item counts as "set" if it has correct letters, or - for partial -
+ * any choice worth more than zero. */
+function keyIsSet(k){
+  if(!k) return false;
+  if(k.mode==='partial'){ var pm=k.partial||{}; for(var c in pm) if(+pm[c]>0) return true; return false; }
+  return (k.a||[]).length>0;
+}
+
 function paintKey(){
   $('keygrid').querySelectorAll('.keyrow').forEach(function(row){
-    var no=+row.dataset.no, k=keyOf(no), set=k?k.a:[];
-    row.classList.toggle('unset',!set.length);
+    var no=+row.dataset.no, k=keyOf(no), set=k?(k.a||[]):[], partial=k&&k.mode==='partial';
+    row.classList.toggle('unset',!keyIsSet(k));
     row.querySelectorAll('.opt').forEach(function(b){
-      b.classList.toggle('on',set.indexOf(b.dataset.ch)>=0); });
+      b.classList.toggle('on',set.indexOf(b.dataset.ch)>=0);
+      b.style.opacity = partial ? '0.4' : '';   // letters are not used in partial
+    });
     var ms=row.querySelector('[data-mode]'), ps=row.querySelector('[data-pts]');
-    if(ms){ ms.value=k?k.mode:'AND'; ms.disabled=set.length<2; }
-    if(ps){ ps.value=String(k?k.pts:1); ps.disabled=!set.length; }
+    if(ms){ ms.value=k?k.mode:'AND'; ms.disabled=false; }
+    if(ps){ ps.value=String(k?(k.pts!=null?k.pts:1):1); ps.disabled=!k || partial; }
+    // the partial sub-row
+    var prow=$('keygrid').querySelector('.partialrow[data-prow="'+no+'"]');
+    if(prow){
+      prow.hidden=!partial;
+      if(partial){
+        prow.querySelectorAll('[data-pp]').forEach(function(inp){
+          var v=(k.partial||{})[inp.dataset.ppch];
+          if(document.activeElement!==inp) inp.value=(v==null?0:v);
+        });
+      }
+    }
   });
-  var total=scorableItems().length, done=Object.keys(key).length;
+  paintKeyState();
+}
+
+/* The banner + red-row flags only - safe to call while an input has
+ * focus, because it never rewrites the inputs. */
+function paintKeyState(){
+  $('keygrid').querySelectorAll('.keyrow').forEach(function(row){
+    var k=keyOf(+row.dataset.no); row.classList.toggle('unset',!keyIsSet(k));
+  });
+  var total=scorableItems().length;
+  var done=Object.keys(key).filter(function(no){return keyIsSet(key[no]);}).length;
   $('keyState').innerHTML = !test
     ? '<div class="banner warn"><span class="ic">•</span><div>Load an answer sheet first.</div></div>'
     : done===0 ? '<div class="banner warn"><span class="ic">!</span><div><b>No answer key yet</b>'+
@@ -3312,17 +3729,16 @@ function answerOf(p,no){
  *         Missing one, or adding one, is wrong.
  *   OR  - any ONE of the key's letters is accepted. Shading two is not
  *         "extra credit", it is hedging, so it does not count. */
-function isCorrect(no,got){
-  var k=keyOf(no); if(!k||!got.length) return false;
-  if(k.mode==='OR') return got.length===1 && k.a.indexOf(got[0])>=0;
-  return got.slice().sort().join('')===k.a.slice().sort().join('');
-}
+/* "Correct" for the overlay/Review means the item earned full marks -
+ * for a partial item that is the best available choice. */
+function isCorrect(no,got){ return itemFull(keyOf(no), got); }
 function scoreOf(p){
   var keys=Object.keys(key); if(!keys.length) return null;
   var c=0, pts=0, max=0;
   keys.forEach(function(no){
-    var w=keyPts(no); max+=w;
-    if(isCorrect(+no,answerOf(p,+no))){ c++; pts+=w; }
+    var k=key[no], got=answerOf(p,+no);
+    max+=itemMax(k); pts+=itemPoints(k,got);
+    if(itemFull(k,got)) c++;
   });
   return {correct:c,total:keys.length,
           points:+pts.toFixed(2),maxPoints:+max.toFixed(2)};
@@ -3391,9 +3807,11 @@ function openReview(p){
       (p.overrides.hasOwnProperty(it.itemNo)?'var(--dsbe)':it.flags.length?'var(--warn)':'var(--muted)')+
       '">'+esc(p.overrides.hasOwnProperty(it.itemNo)?'corrected':
         it.flags.length?it.flags.join(', '):it.status.toLowerCase())+'</span>'+
-      (k.length? '<span class="st" style="width:64px;color:'+
-        (isCorrect(it.itemNo,chosen)?'var(--ok)':'var(--bad)')+'">'+
-        (isCorrect(it.itemNo,chosen)?'+'+keyPts(it.itemNo):'0')+'</span>' : '')+
+      (keyOf(it.itemNo)? (function(){
+        var kk=keyOf(it.itemNo), earned=itemPoints(kk,chosen), mx=itemMax(kk);
+        var col = (mx>0&&earned>=mx)?'var(--ok)' : earned>0?'var(--warn)' : 'var(--bad)';
+        return '<span class="st" style="width:66px;color:'+col+'">+'+
+          (+earned.toFixed(2))+' / '+(+mx.toFixed(2))+'</span>'; })() : '')+
       '</div>';
   }).join('')+'<p class="hint">Tap a letter to set the answer; tap again to clear it. '+
     'The number is how dark that box was read. Green outline is the answer key. '+
@@ -3447,7 +3865,7 @@ window.__scan={get papers(){return papers},get test(){return test},get key(){ret
   get lastCapture(){return lastCapture}, set lastCapture(v){ lastCapture=v; },
   get rawCap(){return rawCap},
   loadSheet:loadSheet, accept:accept, readCanvas:function(c){
-    return S.readSheet(c.getContext('2d').getImageData(0,0,c.width,c.height),test.layout,0);}};
+    return S.readSheetHiRes(c.getContext("2d").getImageData(0,0,c.width,c.height),test.layout,0);}};
 })();
 </script>
 </body>
